@@ -28,6 +28,9 @@ Unreleased
   clustered-dot matrix range, and rejected unsupported color spaces and
   pages wider than the print head.
 - Required complete raster line reads so truncated data fails cleanly.
+- Fixed explicit zero right/bottom image-box edges, initialized output
+  bitmaps to white for cancellation eject, and kept dark-page speed reduction
+  active at low darkness settings. Stopped processing after output errors.
 
 
 v1.8.4
