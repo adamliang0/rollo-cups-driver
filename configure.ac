@@ -256,5 +256,6 @@ AC_SUBST([ROLLO_LDFLAGS])
 
 
 dnl Generate the Makefile...
-AC_CONFIG_FILES([Makefile])
+AC_CONFIG_FILES([Makefile
+                 rollo-x1038.ppd])
 AC_OUTPUT

@@ -65,11 +65,27 @@ To install into a staging directory (for packaging), use `DESTDIR`:
 
     make install DESTDIR=/path/to/staging
 
+The `make check` target runs the regression tests and verifies that the
+version in the packaging metadata matches `configure.ac`.  The PPD file is
+generated from `rollo-x1038.ppd.in` by `configure`.
+
 The `make distcheck` target performs a full build and install check of a
 distribution tarball.
 
 Debian packages can be built with `./makedebpkg`, and RPM packages can be
 built from `rollo-cups-driver.spec`.
+
+
+Releasing
+---------
+
+1. Update the version in `configure.ac` (`AC_INIT`).
+2. Update the corresponding version in `rollo-cups-driver.spec`,
+   `debian/changelog`, and `CHANGES.md`.
+3. Run `./bootstrap && ./configure --enable-maintainer && make check` and
+   fix any failures (including `check-version`).
+4. Run `make distcheck` and verify the release tarball name matches the
+   `Source0` URL in the RPM spec.
 
 
 Legal Stuff

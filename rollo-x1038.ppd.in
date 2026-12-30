@@ -6,7 +6,7 @@
 *% This program is free software.  Distribution and use rights are outlined in
 *% the file "COPYING".
 *FormatVersion: "4.3"
-*FileVersion: "1.8.4"
+*FileVersion: "@PACKAGE_VERSION@"
 *LanguageVersion: English
 *LanguageEncoding: ISOLatin1
 *PCFileName: "rollo-x1038.ppd"

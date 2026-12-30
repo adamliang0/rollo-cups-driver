@@ -39,12 +39,18 @@ EXTRA_DIST	=	\
 		debian/source/format \
 		makedebpkg \
 		rollo-cups-driver.spec \
+		rollo-x1038.ppd.in \
+		tests/check-version.sh \
 		tests/run-tests.sh
 
 
 # Extra clean targets...
 clean-local:
 	$(RM) clang.log cppcheck.log
+
+# Verify duplicated release metadata matches configure.ac...
+check-local:
+	$(SHELL) $(srcdir)/tests/check-version.sh $(srcdir)
 
 # Install into the configured prefix when running "make distcheck"...
 AM_DISTCHECK_CONFIGURE_FLAGS = \
@@ -80,4 +86,4 @@ tests_check_output_SOURCES = tests/check-output.c
 AM_TESTS_ENVIRONMENT = \
 	BUILD_DIR=$(abs_builddir); export BUILD_DIR; \
 	SRC_DIR=$(abs_srcdir); export SRC_DIR; \
-	PPD=$(abs_srcdir)/rollo-x1038.ppd; export PPD;
+	PPD=$(abs_builddir)/rollo-x1038.ppd; export PPD;

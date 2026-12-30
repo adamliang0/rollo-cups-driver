@@ -115,7 +115,7 @@ am__CONFIG_DISTCLEAN_FILES = config.status config.cache config.log \
  configure.lineno config.status.lineno
 mkinstalldirs = $(install_sh) -d
 CONFIG_HEADER = config.h
-CONFIG_CLEAN_FILES =
+CONFIG_CLEAN_FILES = rollo-x1038.ppd
 CONFIG_CLEAN_VPATH_FILES =
 am__installdirs = "$(DESTDIR)$(cupsfiltersdir)" \
 	"$(DESTDIR)$(ppdmodeldir)"
@@ -402,7 +402,7 @@ TEST_LOG_DRIVER = $(SHELL) $(top_srcdir)/build-aux/test-driver
 TEST_LOG_COMPILE = $(TEST_LOG_COMPILER) $(AM_TEST_LOG_FLAGS) \
 	$(TEST_LOG_FLAGS)
 am__DIST_COMMON = $(srcdir)/Makefile.in $(srcdir)/config.h.in \
-	$(top_srcdir)/build-aux/compile \
+	$(srcdir)/rollo-x1038.ppd.in $(top_srcdir)/build-aux/compile \
 	$(top_srcdir)/build-aux/config.guess \
 	$(top_srcdir)/build-aux/config.sub \
 	$(top_srcdir)/build-aux/depcomp \
@@ -565,6 +565,8 @@ EXTRA_DIST = \
 		debian/source/format \
 		makedebpkg \
 		rollo-cups-driver.spec \
+		rollo-x1038.ppd.in \
+		tests/check-version.sh \
 		tests/run-tests.sh
 
 
@@ -582,7 +584,7 @@ tests_check_output_SOURCES = tests/check-output.c
 AM_TESTS_ENVIRONMENT = \
 	BUILD_DIR=$(abs_builddir); export BUILD_DIR; \
 	SRC_DIR=$(abs_srcdir); export SRC_DIR; \
-	PPD=$(abs_srcdir)/rollo-x1038.ppd; export PPD;
+	PPD=$(abs_builddir)/rollo-x1038.ppd; export PPD;
 
 all: config.h
 	$(MAKE) $(AM_MAKEFLAGS) all-am
@@ -637,6 +639,8 @@ $(srcdir)/config.h.in:  $(am__configure_deps)
 
 distclean-hdr:
 	-rm -f config.h stamp-h1
+rollo-x1038.ppd: $(top_builddir)/config.status $(srcdir)/rollo-x1038.ppd.in
+	cd $(top_builddir) && $(SHELL) ./config.status $@
 
 clean-checkPROGRAMS:
 	-$(am__rm_f) $(check_PROGRAMS)
@@ -1187,7 +1191,7 @@ distcleancheck: distclean
 	       exit 1; } >&2
 check-am: all-am
 	$(MAKE) $(AM_MAKEFLAGS) $(check_PROGRAMS)
-	$(MAKE) $(AM_MAKEFLAGS) check-TESTS
+	$(MAKE) $(AM_MAKEFLAGS) check-TESTS check-local
 check: check-am
 all-am: Makefile $(PROGRAMS) $(DATA) config.h
 installdirs:
@@ -1312,23 +1316,24 @@ uninstall-am: uninstall-cupsfiltersPROGRAMS \
 .MAKE: all check-am install-am install-strip
 
 .PHONY: CTAGS GTAGS TAGS all all-am am--depfiles am--refresh check \
-	check-TESTS check-am clean clean-checkPROGRAMS clean-cscope \
-	clean-cupsfiltersPROGRAMS clean-generic clean-local cscope \
-	cscopelist-am ctags ctags-am dist dist-all dist-bzip2 \
-	dist-bzip3 dist-gzip dist-lzip dist-shar dist-tarZ dist-xz \
-	dist-zip dist-zstd distcheck distclean distclean-compile \
-	distclean-generic distclean-hdr distclean-tags distcleancheck \
-	distdir distuninstallcheck dvi dvi-am html html-am info \
-	info-am install install-am install-cupsfiltersPROGRAMS \
-	install-data install-data-am install-dist_ppdmodelDATA \
-	install-dvi install-dvi-am install-exec install-exec-am \
-	install-html install-html-am install-info install-info-am \
-	install-man install-pdf install-pdf-am install-ps \
-	install-ps-am install-strip installcheck installcheck-am \
-	installdirs maintainer-clean maintainer-clean-generic \
-	mostlyclean mostlyclean-compile mostlyclean-generic pdf pdf-am \
-	ps ps-am recheck tags tags-am uninstall uninstall-am \
-	uninstall-cupsfiltersPROGRAMS uninstall-dist_ppdmodelDATA
+	check-TESTS check-am check-local clean clean-checkPROGRAMS \
+	clean-cscope clean-cupsfiltersPROGRAMS clean-generic \
+	clean-local cscope cscopelist-am ctags ctags-am dist dist-all \
+	dist-bzip2 dist-bzip3 dist-gzip dist-lzip dist-shar dist-tarZ \
+	dist-xz dist-zip dist-zstd distcheck distclean \
+	distclean-compile distclean-generic distclean-hdr \
+	distclean-tags distcleancheck distdir distuninstallcheck dvi \
+	dvi-am html html-am info info-am install install-am \
+	install-cupsfiltersPROGRAMS install-data install-data-am \
+	install-dist_ppdmodelDATA install-dvi install-dvi-am \
+	install-exec install-exec-am install-html install-html-am \
+	install-info install-info-am install-man install-pdf \
+	install-pdf-am install-ps install-ps-am install-strip \
+	installcheck installcheck-am installdirs maintainer-clean \
+	maintainer-clean-generic mostlyclean mostlyclean-compile \
+	mostlyclean-generic pdf pdf-am ps ps-am recheck tags tags-am \
+	uninstall uninstall-am uninstall-cupsfiltersPROGRAMS \
+	uninstall-dist_ppdmodelDATA
 
 .PRECIOUS: Makefile
 
@@ -1336,6 +1341,10 @@ uninstall-am: uninstall-cupsfiltersPROGRAMS \
 # Extra clean targets...
 clean-local:
 	$(RM) clang.log cppcheck.log
+
+# Verify duplicated release metadata matches configure.ac...
+check-local:
+	$(SHELL) $(srcdir)/tests/check-version.sh $(srcdir)
 
 # Scan code with the Clang static analyzer <https://clang-analyzer.llvm.org>
 clang:
