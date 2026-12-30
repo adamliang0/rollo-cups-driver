@@ -41,7 +41,10 @@ jobs:
 
       - name: Show test log on failure
         if: failure()
-        run: test ! -f test-suite.log || cat test-suite.log
+        run: |
+          test ! -f test-suite.log || cat test-suite.log
+          tail -120 tests/run-tests.sh.log 2>/dev/null || true
+          BUILD_DIR="$PWD" SRC_DIR="$PWD" PPD="$PWD/rollo-x1038.ppd" sh -x tests/run-tests.sh 2>&1 | tail -120 || true
       - name: Build Linux x86_64 binary package
         run: |
           version=$(awk '/^AC_INIT\(/ { getline; gsub(/[][ \t,]/, ""); print; exit }' configure.ac)
