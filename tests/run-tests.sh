@@ -114,4 +114,18 @@ if PPD="" "$FILTER" 1 user title 1 "" "$tmpdir/opts.ras" >/dev/null 2>&1; then
   fail "unset PPD: expected non-zero exit"
 fi
 
+# 7. Top and bottom bitmap rows are dithered like interior rows.
+for cs in W K; do
+  name="gradient-$cs"
+  "$MAKE_RASTER" "$tmpdir/$name.ras" 64 18 8 "$cs" gradient
+  run_filter "$name" "$tmpdir/$name.ras" ""
+  # Row 0 uses dither matrix row 1, as does row 16.
+  "$CHECK_OUTPUT" "$tmpdir/$name.out" 8 18 --equal-rows 0 16 ||
+    fail "$name: top row is not dithered consistently"
+  # Row 17 uses dither matrix row 2, as does row 1.
+  "$CHECK_OUTPUT" "$tmpdir/$name.out" 8 18 --equal-rows 17 1 ||
+    fail "$name: bottom row is not dithered consistently"
+done
+
 echo "All tests passed."
+

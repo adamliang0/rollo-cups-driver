@@ -3,9 +3,11 @@
 // Verify the printer command stream produced by rastertorollo.
 //
 // Usage: check-output FILE WIDTH HEIGHT BYTEVALUE
+//        check-output FILE WIDTH HEIGHT --equal-rows ROW1 ROW2
 //
 // Checks that the BITMAP dimensions match, every bitmap byte equals
-// BYTEVALUE, and the stream ends with PRINT 1,1.
+// BYTEVALUE (or that rows ROW1 and ROW2 are identical with --equal-rows),
+// and the stream ends with PRINT 1,1.
 //
 
 #include "config.h"
@@ -20,6 +22,7 @@ main(int argc, char *argv[])
   const char *path;
   unsigned expected_width, expected_height, expected_value;
   FILE *fp;
+  int equal_row1 = -1, equal_row2 = -1;
   long filesize;
   unsigned char *data;
   unsigned char *bitmap, *end;
@@ -28,16 +31,26 @@ main(int argc, char *argv[])
   int n;
 
 
-  if (argc != 5)
+  if (argc == 7 && !strcmp(argv[4], "--equal-rows"))
   {
-    fputs("Usage: check-output FILE WIDTH HEIGHT BYTEVALUE\n", stderr);
+    equal_row1 = atoi(argv[5]);
+    equal_row2 = atoi(argv[6]);
+    expected_value = 0;
+  }
+  else if (argc == 5)
+  {
+    expected_value = (unsigned)strtoul(argv[4], NULL, 0);
+  }
+  else
+  {
+    fputs("Usage: check-output FILE WIDTH HEIGHT BYTEVALUE\n"
+          "       check-output FILE WIDTH HEIGHT --equal-rows ROW1 ROW2\n", stderr);
     return (1);
   }
 
   path             = argv[1];
   expected_width   = (unsigned)strtoul(argv[2], NULL, 10);
   expected_height  = (unsigned)strtoul(argv[3], NULL, 10);
-  expected_value   = (unsigned)strtoul(argv[4], NULL, 0);
 
   if ((fp = fopen(path, "rb")) == NULL)
   {
@@ -114,20 +127,41 @@ main(int argc, char *argv[])
     return (1);
   }
 
-  for (y = 0; y < height; y ++)
+  if (equal_row1 >= 0)
   {
-    for (x = 0; x < width; x ++)
+    if ((unsigned)equal_row1 >= height || (unsigned)equal_row2 >= height)
     {
-      value = bitmap[(size_t)y * width + x];
-
-      if (value != expected_value)
+      fputs("check-output: row index out of range\n", stderr);
+      free(data);
+      return (1);
+    }
+    if (memcmp(bitmap + (size_t)equal_row1 * width,
+               bitmap + (size_t)equal_row2 * width, width) != 0)
+    {
+      fprintf(stderr, "check-output: row %d differs from row %d\n", equal_row1, equal_row2);
+      free(data);
+      return (1);
+    }
+  }
+  else
+  {
+    for (y = 0; y < height; y ++)
+    {
+      for (x = 0; x < width; x ++)
       {
-        fprintf(stderr, "check-output: bitmap byte at row %u col %u is 0x%02x, expected 0x%02x\n", y, x, value, expected_value);
-        free(data);
-        return (1);
+        value = bitmap[(size_t)y * width + x];
+
+        if (value != expected_value)
+        {
+          fprintf(stderr, "check-output: bitmap byte at row %u col %u is 0x%02x, expected 0x%02x\n", y, x, value, expected_value);
+          free(data);
+          return (1);
+        }
       }
     }
   }
+
+
 
   free(data);
   return (0);

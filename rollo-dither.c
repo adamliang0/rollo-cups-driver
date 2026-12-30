@@ -313,7 +313,8 @@ rollo_dither_line(
         // Only dither if this pixel does not border 100% white or black...
 	if ((x > 0 && (current[-1] == 255 || current[-1] == 0)) ||
 	    (count > 1 && (current[1] == 255 || current[1] == 0)) ||
-	    *prev == 255 || *prev == 0 || *next == 255 || *next == 0)
+	    (y > dither->in_top + 1 && (*prev == 255 || *prev == 0)) ||
+	    (y <= dither->in_bottom && (*next == 255 || *next == 0)))
         {
           // Threshold
           if (*current > 127)
