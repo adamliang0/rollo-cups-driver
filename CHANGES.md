@@ -12,6 +12,18 @@ Unreleased
 - Hardened page and image-box handling, improved error handling, and fixed
   resource leaks in the raster filter.
 - Updated Debian and RPM packaging and documentation for current toolchains.
+- Fixed 1bpp and 8bpp K color-space input handling so white and black are
+  not inverted.
+- Propagated output write errors and truncated raster read errors so failed
+  jobs return a non-zero status.
+- Hardened PPD environment, line-size, and memory validation; debug output
+  now requires `--enable-debug`.
+- Added fallback support for older compilers without `_FORTIFY_SOURCE=3`.
+- Added regression tests run by `make check`, a GitHub Actions CI workflow,
+  SPDX identifiers, and version metadata checks.
+- Fixed the distribution tarball name, included bootstrap and Debian source
+  format files in `EXTRA_DIST`, added `cupsFilter2`, and ensured an unknown
+  media tracking option falls back to the default 3 mm gap.
 
 
 v1.8.4

@@ -72,6 +72,17 @@ generated from `rollo-x1038.ppd.in` by `configure`.
 The `make distcheck` target performs a full build and install check of a
 distribution tarball.
 
+Supported CUPS versions
+-----------------------
+
+This driver targets CUPS 2.2 and later 2.x releases and is tested in CI
+against the CUPS version provided by current Linux distributions and macOS.
+It relies on legacy PPD APIs (`ppdOpenFile()` and `cupsMarkOptions()`) to
+read printer options.  CUPS 3.x is moving toward IPP-based driverless
+printing and deprecates PPD-based drivers; this driver has not been tested
+with CUPS 3.x and would require migration to IPP attributes or a
+PPD-less packaging approach for full CUPS 3.x support.
+
 Debian packages can be built with `./makedebpkg`, and RPM packages can be
 built from `rollo-cups-driver.spec`.
 
