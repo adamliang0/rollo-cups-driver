@@ -162,6 +162,7 @@ rollo_dither_alloc(
     return (false);
   }
 
+#ifdef DEBUG
   fprintf(stderr, "DEBUG: dither=[\n");
   for (i = 0; i < 16; i ++)
     fprintf(stderr, "DEBUG:   [ %3u %3u %3u %3u %3u %3u %3u %3u %3u %3u %3u %3u %3u %3u %3u %3u ]\n", dither->dither[i][0], dither->dither[i][1], dither->dither[i][2], dither->dither[i][3], dither->dither[i][4], dither->dither[i][5], dither->dither[i][6], dither->dither[i][7], dither->dither[i][8], dither->dither[i][9], dither->dither[i][10], dither->dither[i][11], dither->dither[i][12], dither->dither[i][13], dither->dither[i][14], dither->dither[i][15]);
@@ -174,7 +175,7 @@ rollo_dither_alloc(
   fprintf(stderr, "DEBUG: in_white=%u\n", dither->in_white);
   fprintf(stderr, "DEBUG: out_white=%u\n", dither->out_white);
   fprintf(stderr, "DEBUG: out_width=%u\n", dither->out_width);
-
+#endif // DEBUG
   // Return indicating success...
   return (true);
 }

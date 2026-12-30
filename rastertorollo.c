@@ -292,14 +292,18 @@ end_page(rollo_dither_t      *dither,	// I - Dither buffer
   if (dark_page && darkness >= 2 && speed > 2)
   {
     // Reduce darkness and print speed to print dark page...
+#ifdef DEBUG
     fputs("DEBUG: Dark label, reduced print speed/darkness.\n", stderr);
+#endif // DEBUG
     darkness -= 2;
     speed    -= 2;
   }
   else
   {
     // Print at full speed...
+#ifdef DEBUG
     fputs("DEBUG: Normal label, full print speed/darkness.\n", stderr);
+#endif // DEBUG
   }
 
   // Initialize page...
