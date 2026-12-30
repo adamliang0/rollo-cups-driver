@@ -247,12 +247,12 @@ bool rollo_pappl_driver_cb(pappl_system_t* system, const char* driver_name,
     driver_data->left_right = 0;
     driver_data->bottom_top = 0;
 
-    driver_data->num_media = sizeof(rollo_media) / sizeof(rollo_media[0]);
-    for (i = 0; i < driver_data->num_media && i < PAPPL_MAX_MEDIA; i++)
+    driver_data->num_media = (int)(sizeof(rollo_media) / sizeof(rollo_media[0]));
+    for (i = 0; i < sizeof(rollo_media) / sizeof(rollo_media[0]); i++)
         driver_data->media[i] = rollo_media[i];
 
-    driver_data->num_type = sizeof(rollo_types) / sizeof(rollo_types[0]);
-    for (i = 0; i < driver_data->num_type && i < PAPPL_MAX_TYPE; i++)
+    driver_data->num_type = (int)(sizeof(rollo_types) / sizeof(rollo_types[0]));
+    for (i = 0; i < sizeof(rollo_types) / sizeof(rollo_types[0]); i++)
         driver_data->type[i] = rollo_types[i];
 
     driver_data->num_source = 1;

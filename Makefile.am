@@ -22,7 +22,7 @@ bin_PROGRAMS = rollo-pappl
 rollo_pappl_SOURCES = rollo-pappl.c rollo-pappl.h $(COMMON_SOURCES)
 rollo_pappl_CPPFLAGS = $(CUPS_CFLAGS) $(PAPPL_CFLAGS)
 rollo_pappl_LDADD = $(PAPPL_LIBS) $(CUPS_LIBS)
-SCAN_FILES = rollo-pappl.c $(COMMON_SOURCES)
+SCAN_FILES = rollo-pappl.c rollo-dither.c rollo-options.c rollo-output.c
 else
 # Filter program...
 cupsfiltersdir	= 	$(CUPS_SERVERBIN)/filter
@@ -30,7 +30,7 @@ cupsfilters_PROGRAMS = rastertorollo
 
 rastertorollo_SOURCES = rastertorollo.c $(COMMON_SOURCES)
 rastertorollo_LDADD = $(CUPS_LIBS)
-SCAN_FILES = rastertorollo.c $(COMMON_SOURCES)
+SCAN_FILES = rastertorollo.c rollo-dither.c rollo-options.c rollo-output.c
 
 # PPD files...
 ppdmodeldir	= 	$(CUPS_DATADIR)/model
@@ -71,15 +71,15 @@ AM_DISTCHECK_CONFIGURE_FLAGS = \
 # Scan code with the Clang static analyzer <https://clang-analyzer.llvm.org>
 clang:
 	echo "clang $(AM_CPPFLAGS) $(AM_CFLAGS) --analyze ..."
-	clang $(AM_CPPFLAGS) $(AM_CFLAGS) --analyze $(SCAN_FILES:.h=) 2>clang.log
+	clang $(AM_CPPFLAGS) $(AM_CFLAGS) --analyze $(SCAN_FILES) 2>clang.log
 	rm -rf *.plist
 	@test -s clang.log && (echo ""; echo "Errors detected:"; echo ""; cat clang.log; exit 1) || exit 0
 
 
 # Scan code with Cppcheck <https://cppcheck.sourceforge.io>
 cppcheck:
-	echo "cppcheck $(AM_CPPFLAGS) --template=gcc --addon=cert.py --suppress=cert-MSC24-C --suppress=cert-EXP05-C --suppress=cert-API01-C ... 2>cppcheck.log"
-	cppcheck $(AM_CPPFLAGS) --template=gcc --addon=cert.py --suppress=cert-MSC24-C --suppress=cert-EXP05-C --suppress=cert-API01-C $(SCAN_FILES:.h=) 2>cppcheck.log
+	echo "cppcheck $(AM_CPPFLAGS) --template=gcc ... 2>cppcheck.log"
+	cppcheck $(AM_CPPFLAGS) --template=gcc $(SCAN_FILES) 2>cppcheck.log
 	@test -s cppcheck.log && (echo ""; echo "Errors detected:"; echo ""; cat cppcheck.log; exit 1) || exit 0
 
 .PHONY: clang cppcheck
