@@ -1,8 +1,8 @@
 Changes in Rollo CUPS Printer Driver
 ====================================
 
-Unreleased
-----------
+v1.9.0
+------
 
 - Switched to an Autoconf/Automake build system (Autoconf 2.71+, Automake
   1.16+), with a modern C standard (C11 or later), stricter compiler warnings, hardened build

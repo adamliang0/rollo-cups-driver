@@ -11,7 +11,7 @@ dnl
 AC_PREREQ([2.71])
 
 AC_INIT([rollo-cups-driver],
-        [1.8.4],
+        [1.9.0],
         [https://support.rollo.com/support/home],
         [rollo-cups-driver],
         [https://support.rollo.com/support/home])
