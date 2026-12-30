@@ -1,0 +1,23 @@
+# Build artifacts
+/Makefile
+/config.h
+/config.log
+/config.status
+/stamp-h1
+/.deps/
+/*.o
+/rastertorollo
+clang.log
+cppcheck.log
+
+# Autotools caches
+/autom4te.cache/
+/*.tar.gz
+/debian-source/
+
+# Debian build artifacts
+/debian/.debhelper/
+/debian/debhelper-build-stamp
+/debian/files
+/debian/rollo-cups-driver/
+/debian/tmp/

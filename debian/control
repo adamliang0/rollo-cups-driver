@@ -1,0 +1,14 @@
+Source: rollo-cups-driver
+Maintainer: Rollo Support <support@rollo.com>
+Section: misc
+Priority: optional
+Standards-Version: 4.7.0
+Rules-Requires-Root: no
+Build-Depends: debhelper-compat (= 13), libcups2-dev, libcupsimage2-dev
+Homepage: https://github.com/nelullc/rollo-cups-driver
+
+Package: rollo-cups-driver
+Architecture: any
+Depends: ${shlibs:Depends}, ${misc:Depends}
+Description: Rollo X1038 label printer driver
+ A CUPS printer driver for the Rollo X1038 label printer.

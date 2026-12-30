@@ -1,0 +1,34 @@
+#!/bin/sh
+#
+# Make a Debian package.
+#
+# Usage:
+#
+#    ./makedebpkg
+#
+
+set -eu
+
+cd "$(dirname "$0")"
+
+# Create a clean source sub-directory
+echo "Creating debian-source..."
+rm -rf debian-source
+mkdir debian-source
+tar \
+    --exclude='./debian-source' \
+    --exclude='./autom4te.cache' \
+    --exclude='./.deps' \
+    --exclude='./Makefile' \
+    --exclude='./config.h' \
+    --exclude='./config.log' \
+    --exclude='./config.status' \
+    --exclude='./stamp-h1' \
+    --exclude='./rastertorollo' \
+    --exclude='*.o' \
+    -cf - . | (cd debian-source && tar -xf -)
+
+# Run dpkg-buildpackage to build the package...
+echo "Building Debian package..."
+cd debian-source
+exec dpkg-buildpackage -us -uc -b "$@"

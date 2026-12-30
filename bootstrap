@@ -1,0 +1,12 @@
+#!/bin/sh
+#
+# Regenerate the autoconf/automake build system.
+#
+# This is only needed when building from a source checkout; release
+# tarballs include the generated files.
+#
+
+set -eu
+
+cd "$(dirname "$0")"
+exec autoreconf -fi "$@"
