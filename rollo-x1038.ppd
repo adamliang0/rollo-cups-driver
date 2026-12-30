@@ -28,6 +28,7 @@
 *cupsVersion: 2.2
 *cupsManualCopies: True
 *cupsFilter: "application/vnd.cups-raster 0 rastertorollo"
+*cupsFilter2: "application/vnd.cups-raster application/vnd.rollo 0 rastertorollo"
 
 *% Media sizes
 *OpenUI *PageSize/Media Size: PickOne

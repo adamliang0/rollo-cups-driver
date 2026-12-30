@@ -368,15 +368,12 @@ end_page(rollo_dither_t      *dither,	// I - Dither buffer
 
   printf("DIRECTION %d,0\n", rotate);
 
-  if ((choice = ppdFindMarkedChoice(ppd, "roMediaTracking")) != NULL)
-  {
-    if (!strcasecmp(choice->choice, "Continuous"))
-      puts("GAP 0 mm,0 mm");
-    else if (!strcasecmp(choice->choice, "Gap"))
-      puts("GAP 3 mm,0 mm");
-    else if (!strcasecmp(choice->choice, "BLine"))
-      puts("BLINE 3 mm,0 mm");
-  }
+  if ((choice = ppdFindMarkedChoice(ppd, "roMediaTracking")) != NULL && !strcasecmp(choice->choice, "Continuous"))
+    puts("GAP 0 mm,0 mm");
+  else if (choice != NULL && !strcasecmp(choice->choice, "BLine"))
+    puts("BLINE 3 mm,0 mm");
+  else
+    puts("GAP 3 mm,0 mm");		// Default and unknown choices
 
   if ((choice = ppdFindMarkedChoice(ppd, "roFeedOffset")) != NULL)
     offset = atoi(choice->choice);
