@@ -103,7 +103,7 @@ build_triplet = @build@
 host_triplet = @host@
 cupsfilters_PROGRAMS = rastertorollo$(EXEEXT)
 check_PROGRAMS = tests/make-raster$(EXEEXT) \
-	tests/check-output$(EXEEXT)
+	tests/check-output$(EXEEXT) tests/check-options$(EXEEXT)
 subdir = .
 ACLOCAL_M4 = $(top_srcdir)/aclocal.m4
 am__aclocal_m4_deps = $(top_srcdir)/configure.ac
@@ -121,11 +121,16 @@ am__installdirs = "$(DESTDIR)$(cupsfiltersdir)" \
 	"$(DESTDIR)$(ppdmodeldir)"
 PROGRAMS = $(cupsfilters_PROGRAMS)
 am_rastertorollo_OBJECTS = rastertorollo.$(OBJEXT) \
-	rollo-dither.$(OBJEXT)
+	rollo-dither.$(OBJEXT) rollo-options.$(OBJEXT) \
+	rollo-output.$(OBJEXT)
 rastertorollo_OBJECTS = $(am_rastertorollo_OBJECTS)
 am__DEPENDENCIES_1 =
 rastertorollo_DEPENDENCIES = $(am__DEPENDENCIES_1)
 am__dirstamp = $(am__leading_dot)dirstamp
+am_tests_check_options_OBJECTS = tests/check-options.$(OBJEXT) \
+	rollo-options.$(OBJEXT)
+tests_check_options_OBJECTS = $(am_tests_check_options_OBJECTS)
+tests_check_options_LDADD = $(LDADD)
 am_tests_check_output_OBJECTS = tests/check-output.$(OBJEXT)
 tests_check_output_OBJECTS = $(am_tests_check_output_OBJECTS)
 tests_check_output_LDADD = $(LDADD)
@@ -148,8 +153,9 @@ DEFAULT_INCLUDES = -I.@am__isrc@
 depcomp = $(SHELL) $(top_srcdir)/build-aux/depcomp
 am__maybe_remake_depfiles = depfiles
 am__depfiles_remade = ./$(DEPDIR)/rastertorollo.Po \
-	./$(DEPDIR)/rollo-dither.Po tests/$(DEPDIR)/check-output.Po \
-	tests/$(DEPDIR)/make-raster.Po
+	./$(DEPDIR)/rollo-dither.Po ./$(DEPDIR)/rollo-options.Po \
+	./$(DEPDIR)/rollo-output.Po tests/$(DEPDIR)/check-options.Po \
+	tests/$(DEPDIR)/check-output.Po tests/$(DEPDIR)/make-raster.Po
 am__mv = mv -f
 COMPILE = $(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(AM_CPPFLAGS) \
 	$(CPPFLAGS) $(AM_CFLAGS) $(CFLAGS)
@@ -163,10 +169,10 @@ AM_V_CCLD = $(am__v_CCLD_@AM_V@)
 am__v_CCLD_ = $(am__v_CCLD_@AM_DEFAULT_V@)
 am__v_CCLD_0 = @echo "  CCLD    " $@;
 am__v_CCLD_1 = 
-SOURCES = $(rastertorollo_SOURCES) $(tests_check_output_SOURCES) \
-	$(tests_make_raster_SOURCES)
-DIST_SOURCES = $(rastertorollo_SOURCES) $(tests_check_output_SOURCES) \
-	$(tests_make_raster_SOURCES)
+SOURCES = $(rastertorollo_SOURCES) $(tests_check_options_SOURCES) \
+	$(tests_check_output_SOURCES) $(tests_make_raster_SOURCES)
+DIST_SOURCES = $(rastertorollo_SOURCES) $(tests_check_options_SOURCES) \
+	$(tests_check_output_SOURCES) $(tests_make_raster_SOURCES)
 am__can_run_installinfo = \
   case $$AM_UPDATE_INFO_DIR in \
     n|no|NO) false;; \
@@ -546,7 +552,7 @@ AM_LDFLAGS = $(ROLLO_LDFLAGS)
 
 # Filter program...
 cupsfiltersdir = $(CUPS_SERVERBIN)/filter
-rastertorollo_SOURCES = rastertorollo.c rollo-dither.c rollo-dither.h
+rastertorollo_SOURCES = rastertorollo.c rollo-compat.h rollo-dither.c rollo-dither.h rollo-options.c rollo-options.h rollo-output.c rollo-output.h
 rastertorollo_LDADD = $(CUPS_LIBS)
 
 # PPD files...
@@ -581,6 +587,7 @@ TESTS = tests/run-tests.sh
 tests_make_raster_SOURCES = tests/make-raster.c
 tests_make_raster_LDADD = $(CUPS_LIBS)
 tests_check_output_SOURCES = tests/check-output.c
+tests_check_options_SOURCES = tests/check-options.c rollo-options.c rollo-options.h
 AM_TESTS_ENVIRONMENT = \
 	BUILD_DIR=$(abs_builddir); export BUILD_DIR; \
 	SRC_DIR=$(abs_srcdir); export SRC_DIR; \
@@ -696,6 +703,12 @@ tests/$(am__dirstamp):
 tests/$(DEPDIR)/$(am__dirstamp):
 	@$(MKDIR_P) tests/$(DEPDIR)
 	@: >>tests/$(DEPDIR)/$(am__dirstamp)
+tests/check-options.$(OBJEXT): tests/$(am__dirstamp) \
+	tests/$(DEPDIR)/$(am__dirstamp)
+
+tests/check-options$(EXEEXT): $(tests_check_options_OBJECTS) $(tests_check_options_DEPENDENCIES) $(EXTRA_tests_check_options_DEPENDENCIES) tests/$(am__dirstamp)
+	@rm -f tests/check-options$(EXEEXT)
+	$(AM_V_CCLD)$(LINK) $(tests_check_options_OBJECTS) $(tests_check_options_LDADD) $(LIBS)
 tests/check-output.$(OBJEXT): tests/$(am__dirstamp) \
 	tests/$(DEPDIR)/$(am__dirstamp)
 
@@ -718,6 +731,9 @@ distclean-compile:
 
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/rastertorollo.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/rollo-dither.Po@am__quote@ # am--include-marker
+@AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/rollo-options.Po@am__quote@ # am--include-marker
+@AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/rollo-output.Po@am__quote@ # am--include-marker
+@AMDEP_TRUE@@am__include@ @am__quote@tests/$(DEPDIR)/check-options.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@tests/$(DEPDIR)/check-output.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@tests/$(DEPDIR)/make-raster.Po@am__quote@ # am--include-marker
 
@@ -1242,6 +1258,9 @@ distclean: distclean-am
 	-rm -f $(am__CONFIG_DISTCLEAN_FILES)
 	-rm -f ./$(DEPDIR)/rastertorollo.Po
 	-rm -f ./$(DEPDIR)/rollo-dither.Po
+	-rm -f ./$(DEPDIR)/rollo-options.Po
+	-rm -f ./$(DEPDIR)/rollo-output.Po
+	-rm -f tests/$(DEPDIR)/check-options.Po
 	-rm -f tests/$(DEPDIR)/check-output.Po
 	-rm -f tests/$(DEPDIR)/make-raster.Po
 	-rm -f Makefile
@@ -1293,6 +1312,9 @@ maintainer-clean: maintainer-clean-am
 	-rm -rf $(top_srcdir)/autom4te.cache
 	-rm -f ./$(DEPDIR)/rastertorollo.Po
 	-rm -f ./$(DEPDIR)/rollo-dither.Po
+	-rm -f ./$(DEPDIR)/rollo-options.Po
+	-rm -f ./$(DEPDIR)/rollo-output.Po
+	-rm -f tests/$(DEPDIR)/check-options.Po
 	-rm -f tests/$(DEPDIR)/check-output.Po
 	-rm -f tests/$(DEPDIR)/make-raster.Po
 	-rm -f Makefile

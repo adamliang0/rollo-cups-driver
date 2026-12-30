@@ -11,6 +11,7 @@ PPD=${PPD:-$SRC_DIR/rollo-x1038.ppd}
 
 MAKE_RASTER="$BUILD_DIR/tests/make-raster"
 CHECK_OUTPUT="$BUILD_DIR/tests/check-output"
+CHECK_OPTIONS="$BUILD_DIR/tests/check-options"
 FILTER="$BUILD_DIR/rastertorollo"
 
 tmpdir=$(mktemp -d "${TMPDIR:-/tmp}/rollo-test.XXXXXX")
@@ -43,6 +44,8 @@ check_bitmap()
   "$CHECK_OUTPUT" "$tmpdir/$1.out" "$2" "$3" "$4" ||
     fail "$1: bitmap check failed"
 }
+
+"$CHECK_OPTIONS" || fail "option parsing check failed"
 
 # 1. 8bpp white and black in W and K color spaces.
 for cs in W K; do

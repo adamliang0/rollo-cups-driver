@@ -28,3 +28,4 @@ tests/*.trs
 /debian/rollo-cups-driver/
 /debian/tmp/
 /rollo-x1038.ppd
+/tests/check-options

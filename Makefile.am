@@ -18,7 +18,7 @@ AM_LDFLAGS	=	$(ROLLO_LDFLAGS)
 cupsfiltersdir	=	$(CUPS_SERVERBIN)/filter
 cupsfilters_PROGRAMS =	rastertorollo
 
-rastertorollo_SOURCES =	rastertorollo.c rollo-dither.c rollo-dither.h
+rastertorollo_SOURCES =	rastertorollo.c rollo-compat.h rollo-dither.c rollo-dither.h rollo-options.c rollo-options.h rollo-output.c rollo-output.h
 rastertorollo_LDADD =	$(CUPS_LIBS)
 
 
@@ -77,11 +77,12 @@ cppcheck:
 
 # Regression tests...
 TESTS = tests/run-tests.sh
-check_PROGRAMS = tests/make-raster tests/check-output
+check_PROGRAMS = tests/make-raster tests/check-output tests/check-options
 
 tests_make_raster_SOURCES = tests/make-raster.c
 tests_make_raster_LDADD = $(CUPS_LIBS)
 tests_check_output_SOURCES = tests/check-output.c
+tests_check_options_SOURCES = tests/check-options.c rollo-options.c rollo-options.h
 
 AM_TESTS_ENVIRONMENT = \
 	BUILD_DIR=$(abs_builddir); export BUILD_DIR; \

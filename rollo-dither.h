@@ -13,8 +13,9 @@
 
 #ifndef ROLLO_DITHER_H
 #define ROLLO_DITHER_H
-#include <cups/raster.h>
 #include <stdbool.h>
+
+#include "rollo-compat.h"
 
 //
 // Constants...
@@ -52,7 +53,8 @@ typedef struct rollo_dither_s // Dithering state
 //
 
 extern bool rollo_dither_alloc(rollo_dither_t* dither, const rollo_matrix_t m,
-                               cups_page_header2_t* header, cups_cspace_t out_cspace);
+                               rollo_page_header_t* header, cups_cspace_t out_cspace);
+extern void rollo_dither_finish(rollo_dither_t* dither);
 extern void rollo_dither_free(rollo_dither_t* dither);
 extern bool rollo_dither_line(rollo_dither_t* dither, unsigned y, const unsigned char* line);
 

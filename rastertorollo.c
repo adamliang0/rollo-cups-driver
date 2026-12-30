@@ -24,7 +24,10 @@
 #include <strings.h>
 #include <unistd.h>
 
+#include "rollo-compat.h"
 #include "rollo-dither.h"
+#include "rollo-options.h"
+#include "rollo-output.h"
 
 //
 // Globals...
@@ -37,8 +40,10 @@ static volatile sig_atomic_t Canceled = 0; // Non-zero if job is canceled
 //
 
 static void cancel_job(int sig);
-static bool end_page(rollo_dither_t* dither, ppd_file_t* ppd, cups_page_header2_t* header);
-static bool start_page(rollo_dither_t* dither, ppd_file_t* ppd, cups_page_header2_t* header);
+static bool end_page(rollo_dither_t* dither, const rollo_options_t* options);
+static void load_ppd_options(ppd_file_t* ppd, rollo_options_t* options);
+static bool start_page(rollo_dither_t* dither, const rollo_options_t* options,
+                       rollo_page_header_t* header);
 
 //
 // 'main()' - Main entry and processing of driver.
@@ -54,7 +59,8 @@ main(int argc,     // I - Number of command-line arguments
     cups_raster_t* ras;         // Raster stream for printing
     ppd_file_t* ppd;            // PPD file
     rollo_dither_t dither;      // Dither data
-    cups_page_header2_t header; // Page header from file
+    rollo_options_t rollo_options; // Printer options
+    rollo_page_header_t header; // Page header from file
     unsigned page = 0;          // Current page
     unsigned y;                 // Current line
     unsigned char* line = NULL; // Line buffer
@@ -138,6 +144,7 @@ main(int argc,     // I - Number of command-line arguments
 
     ppdMarkDefaults(ppd);
     cupsMarkOptions(ppd, num_options, options);
+    load_ppd_options(ppd, &rollo_options);
 
     // Process pages as needed...
     while (cupsRasterReadHeader2(ras, &header)) {
@@ -146,7 +153,7 @@ main(int argc,     // I - Number of command-line arguments
             break;
 
         // Start the page...
-        if (!start_page(&dither, ppd, &header)) {
+        if (!start_page(&dither, &rollo_options, &header)) {
             status = 1;
             break;
         }
@@ -197,7 +204,7 @@ main(int argc,     // I - Number of command-line arguments
 
         // Eject the page...
         if (page_ok) {
-            if (!end_page(&dither, ppd, &header)) {
+            if (!end_page(&dither, &rollo_options)) {
                 status = 1;
                 free(line);
                 line = NULL;
@@ -241,160 +248,55 @@ static void cancel_job(int sig) // I - Signal (unused)
 // 'end_page()' - Finish a page of graphics.
 //
 
-static bool                           // O - `true` on success, `false` on error
-end_page(rollo_dither_t* dither,      // I - Dither buffer
-         ppd_file_t* ppd,             // I - PPD file
-         cups_page_header2_t* header) // I - Page header
+static ssize_t file_write(void* context, const void* buffer, size_t bytes)
 {
-    ppd_choice_t* choice;                   // Marked choice
-    int darkness,                           // Print darkness
-        speed,                              // Print speed
-        adjust_h,                           // Horizontal adjustment
-        adjust_v,                           // Vertical adjustment
-        rotate,                             // Rotation
-        offset;                             // Feed offset
-    unsigned dark_count,                    // Number of dark pixels on line
-        dark_lines = 0;                     // Number of consecutive dark lines
-    bool dark_page = false;                 // Is this a dark page?
-    unsigned x, y;                          // Current coordinates
-    unsigned char* outptr;                  // Pointer into output buffer
-    static const unsigned char counts[16] = // Black (0) pixel counts for 4 bits
-        {
-            4, // 0000
-            3, // 0001
-            3, // 0010
-            2, // 0011
-            3, // 0100
-            2, // 0101
-            2, // 0110
-            1, // 0111
-            3, // 1000
-            2, // 1001
-            2, // 1010
-            1, // 1011
-            2, // 1100
-            1, // 1101
-            1, // 1110
-            0  // 1111
-    };
+    return (ssize_t)fwrite(buffer, 1, bytes, (FILE*)context);
+}
+
+static bool end_page(rollo_dither_t* dither, const rollo_options_t* options)
+{
+    rollo_sink_t sink; // Output sink
+    bool ok;           // Output status
 
     // Finalize last line...
-    rollo_dither_line(dither, header->cupsHeight, NULL);
+    rollo_dither_finish(dither);
 
-    // Figure out the print speed and darkness...
-    darkness = 8;
-    if ((choice = ppdFindMarkedChoice(ppd, "roDarkness")) != NULL &&
-        strcasecmp(choice->choice, "Default"))
-        darkness = atoi(choice->choice);
+    // Write the page commands and bitmap...
+    sink.context = stdout;
+    sink.write = file_write;
 
-    speed = 6;
-    if ((choice = ppdFindMarkedChoice(ppd, "roPrintRate")) != NULL &&
-        strcasecmp(choice->choice, "Default"))
-        speed = atoi(choice->choice);
+    ok = rollo_output_page(dither, options, &sink);
 
-    for (outptr = dither->output, y = dither->in_height; y > 0; y--) {
-        // Look for a series of dark lines - the X1038 power adapter doesn't put
-        // out enough current to print 100% black at full speed...
-        for (x = dither->out_width, dark_count = 0; x > 0; x--, outptr++)
-            dark_count += counts[*outptr >> 4] + counts[*outptr & 15];
+    if (ok && (fflush(stdout) != 0 || ferror(stdout)))
+        ok = false;
 
-        if (dark_count >= (6 * dither->out_width)) {
-            dark_lines++;
-
-            if (dark_lines > 100) {
-                dark_page = true;
-                break;
-            }
-        } else {
-            dark_lines = 0;
-        }
-    }
-
-    if (dark_page && speed > 2) {
-        // Reduce print speed (and darkness, if possible) to print dark page...
-#ifdef DEBUG
-        fputs("DEBUG: Dark label, reduced print speed/darkness.\n", stderr);
-#endif // DEBUG
-        speed -= 2;
-        if (darkness >= 2)
-            darkness -= 2;
-    } else {
-        // Print at full speed...
-#ifdef DEBUG
-        fputs("DEBUG: Normal label, full print speed/darkness.\n", stderr);
-#endif // DEBUG
-    }
-
-    // Initialize page...
-    printf("SIZE %u mm ,%u mm\n", dither->out_width, (dither->in_height + 7) / 8);
-
-    if ((choice = ppdFindMarkedChoice(ppd, "roAdjustHorizontal")) != NULL)
-        adjust_h = 8 * atoi(choice->choice);
-    else
-        adjust_h = 0;
-
-    if ((choice = ppdFindMarkedChoice(ppd, "roAdjustVertical")) != NULL)
-        adjust_v = 8 * atoi(choice->choice);
-    else
-        adjust_v = 0;
-
-    printf("REFERENCE %d,%d\n", adjust_h, adjust_v);
-
-    if ((choice = ppdFindMarkedChoice(ppd, "roRotate")) != NULL)
-        rotate = atoi(choice->choice);
-    else
-        rotate = 0;
-
-    printf("DIRECTION %d,0\n", rotate);
-
-    if ((choice = ppdFindMarkedChoice(ppd, "roMediaTracking")) != NULL &&
-        !strcasecmp(choice->choice, "Continuous"))
-        puts("GAP 0 mm,0 mm");
-    else if (choice != NULL && !strcasecmp(choice->choice, "BLine"))
-        puts("BLINE 3 mm,0 mm");
-    else
-        puts("GAP 3 mm,0 mm"); // Default and unknown choices
-
-    if ((choice = ppdFindMarkedChoice(ppd, "roFeedOffset")) != NULL)
-        offset = atoi(choice->choice);
-    else
-        offset = 0;
-    printf("OFFSET %d mm\n", offset);
-
-    printf("DENSITY %d\n", darkness);
-    printf("SPEED %d\n", speed);
-
-    if ((choice = ppdFindMarkedChoice(ppd, "roAutoDotted")) != NULL &&
-        !strcasecmp(choice->choice, "True"))
-        puts("SETC AUTODOTTED ON");
-    else
-        puts("SETC AUTODOTTED OFF");
-
-    puts("SETC PAUSEKEY ON");
-
-    puts("SETC WATERMARK OFF");
-
-    puts("CLS");
-
-    printf("BITMAP 0,0,%u,%u,1,", dither->out_width, dither->in_height);
-    if (fwrite(dither->output, 1, (size_t)dither->out_width * dither->in_height, stdout) !=
-        (size_t)dither->out_width * dither->in_height) {
-        fputs("ERROR: Unable to write bitmap.\n", stderr);
-        rollo_dither_free(dither);
-        return (false);
-    }
-
-    // Eject page
-    if (puts("PRINT 1,1") == EOF || fflush(stdout) != 0 || ferror(stdout)) {
+    if (!ok)
         fputs("ERROR: Unable to write page commands.\n", stderr);
-        rollo_dither_free(dither);
-        return (false);
-    }
 
     // Free memory...
     rollo_dither_free(dither);
 
-    return (true);
+    return (ok);
+}
+
+//
+// 'load_ppd_options()' - Load the marked PPD options.
+//
+
+static void load_ppd_options(ppd_file_t* ppd, rollo_options_t* options)
+{
+    static const char* const names[] = {
+        "cupsPrintQuality", "roMediaTracking", "roDarkness",   "roPrintRate", "roAdjustHorizontal",
+        "roAdjustVertical", "roRotate",        "roAutoDotted", "roFeedOffset"};
+    size_t i;
+    ppd_choice_t* choice;
+
+    rollo_options_init(options);
+
+    for (i = 0; i < sizeof(names) / sizeof(names[0]); i++) {
+        if ((choice = ppdFindMarkedChoice(ppd, names[i])) != NULL)
+            rollo_options_set(options, names[i], choice->choice);
+    }
 }
 
 //
@@ -402,12 +304,11 @@ end_page(rollo_dither_t* dither,      // I - Dither buffer
 //
 
 static bool                             // O - `true` on success, `false` on failure
-start_page(rollo_dither_t* dither,      // I - Dither buffer
-           ppd_file_t* ppd,             // I - PPD file
-           cups_page_header2_t* header) // I - Page header
+start_page(rollo_dither_t* dither, // I - Dither buffer
+           const rollo_options_t* options, // I - Printer options
+           rollo_page_header_t* header) // I - Page header
 {
-    bool ret;             // Return value
-    ppd_choice_t* choice; // Marked choice
+    bool ret; // Return value
     static const rollo_matrix_t draft = {
         // Threshold dither
         {127, 127, 127, 127, 127, 127, 127, 127, 127, 127, 127, 127, 127, 127, 127, 127},
@@ -463,13 +364,19 @@ start_page(rollo_dither_t* dither,      // I - Dither buffer
          {73, 191, 9, 210, 43, 96, 7, 136, 231, 80, 10, 124, 225, 207, 155, 183}};
 
     // Initialize the dither buffer...
-    if ((choice = ppdFindMarkedChoice(ppd, "cupsPrintQuality")) == NULL ||
-        !strcasecmp(choice->choice, "Normal"))
-        ret = rollo_dither_alloc(dither, normal, header, CUPS_CSPACE_W);
-    else if (!strcasecmp(choice->choice, "High"))
+    switch (options->quality) {
+    case ROLLO_QUALITY_HIGH:
         ret = rollo_dither_alloc(dither, high, header, CUPS_CSPACE_W);
-    else
+        break;
+
+    case ROLLO_QUALITY_DRAFT:
         ret = rollo_dither_alloc(dither, draft, header, CUPS_CSPACE_W);
+        break;
+
+    default:
+        ret = rollo_dither_alloc(dither, normal, header, CUPS_CSPACE_W);
+        break;
+    }
 
     return (ret);
 }

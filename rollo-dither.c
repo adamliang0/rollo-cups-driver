@@ -33,7 +33,7 @@
 bool                                            // O - `true` on success, `false` on error
 rollo_dither_alloc(rollo_dither_t* dither,      // I - Dither buffer
                    const rollo_matrix_t m,      // I - Dither matrix
-                   cups_page_header2_t* header, // I - Page header
+                   rollo_page_header_t* header, // I - Page header
                    cups_cspace_t out_cspace)    // I - Output color space
 {
     int i, j;         // Looping vars
@@ -192,6 +192,16 @@ rollo_dither_alloc(rollo_dither_t* dither,      // I - Dither buffer
 #endif // DEBUG
     // Return indicating success...
     return (true);
+}
+
+//
+// 'rollo_dither_finish()' - Flush the final line of a page.
+//
+
+void rollo_dither_finish(rollo_dither_t* dither) // I - Dither buffer
+{
+    if (dither && dither->input[0])
+        rollo_dither_line(dither, dither->in_bottom + 1, NULL);
 }
 
 //
