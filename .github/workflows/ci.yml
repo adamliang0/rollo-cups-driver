@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-only
 name: CI
 
 on:
@@ -79,7 +80,7 @@ jobs:
       - name: Install build dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y autoconf automake cppcheck libcups2-dev pkg-config
+          sudo apt-get install -y autoconf automake cppcheck libcups2-dev pkg-config shellcheck
 
       - name: Bootstrap
         run: ./bootstrap
@@ -89,3 +90,6 @@ jobs:
 
       - name: Run cppcheck
         run: make cppcheck
+
+      - name: Run ShellCheck
+        run: shellcheck bootstrap makedebpkg tests/run-tests.sh

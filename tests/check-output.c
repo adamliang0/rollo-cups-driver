@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-only
 //
 // Verify the printer command stream produced by rastertorollo.
 //

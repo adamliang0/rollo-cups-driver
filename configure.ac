@@ -1,3 +1,4 @@
+dnl SPDX-License-Identifier: GPL-3.0-only
 dnl
 dnl Configuration script for the Rollo CUPS Printer Driver.
 dnl

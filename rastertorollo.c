@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-only
 //
 // Rollo X1038 label printer driver for CUPS.
 //

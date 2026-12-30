@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-only
 #
 # Makefile.am for Rollo CUPS printer driver
 #

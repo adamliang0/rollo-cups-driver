@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-only
 #
 # RPM "spec" file for the Rollo CUPS Driver.
 #
