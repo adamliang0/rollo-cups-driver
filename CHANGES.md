@@ -1,5 +1,18 @@
 Changes in Rollo CUPS Printer Driver
 ====================================
+v2.0.0
+------
+
+- Added a PAPPL 2 printer application for CUPS 3 / PAPPL 2, supporting the
+  Rollo X1038 with raw PWG raster and filtered raster jobs.
+- Added standard IPP print-quality and media handling plus vendor options for
+  darkness, print rate, media tracking, offsets, rotation, auto-dotted mode,
+  and feed offset.
+- Automatic build selection: PAPPL 2 is used when CUPS 3 and PAPPL 2 are
+  available; the legacy CUPS 2 filter remains available otherwise.
+- Centralized dither quality selection so both front ends share the same
+  behavior, and added PAPPL option and metadata regression tests.
+
 
 v1.9.0
 ------

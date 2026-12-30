@@ -1,3 +1,11 @@
+rollo-cups-driver (2.0.0) unstable; urgency=medium
+
+  * New upstream release.
+  * Added a PAPPL 2 printer application for CUPS 3, with automatic fallback
+    to the legacy CUPS 2 filter build.
+
+ -- Rollo Support <support@rollo.com>  Tue, 29 Dec 2026 23:10:00 -0500
+
 rollo-cups-driver (1.9.0) unstable; urgency=medium
 
   * New upstream release.

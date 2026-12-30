@@ -10,7 +10,7 @@
 
 Summary: Rollo CUPS Driver
 Name: rollo-cups-driver
-Version: 1.9.0
+Version: 2.0.0
 Release: 1%{?dist}
 License: GPL-3.0-only
 URL: https://github.com/nelullc/rollo-cups-driver
@@ -42,6 +42,11 @@ A CUPS printer driver for the Rollo X1038 label printer.
 %{_datadir}/cups/model/rollo-x1038.ppd
 
 %changelog
+* Tue Dec 29 2026 Rollo Support <support@rollo.com> - 2.0.0-1
+- New upstream release.
+- Added a PAPPL 2 printer application for CUPS 3 with legacy CUPS 2
+  filter fallback.
+
 * Tue Dec 29 2026 Rollo Support <support@rollo.com> - 1.9.0-1
 - New upstream release.
 - Modernized the build system, hardened raster handling, and fixed
