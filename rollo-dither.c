@@ -42,7 +42,7 @@ rollo_dither_alloc(
   int		i, j;			// Looping vars
   int		left, right;		// Image box columns
   int		top, bottom;		// Image box rows
-
+  size_t out_bytes;                     // Output bitmap size
 
   // Initialize dither buffer
   memset(dither, 0, sizeof(rollo_dither_t));
@@ -68,15 +68,17 @@ rollo_dither_alloc(
   }
 
   // Calculate margins and dimensions...
-  if (!header->cupsInteger[CUPS_RASTER_PWG_ImageBoxBottom])
-    header->cupsInteger[CUPS_RASTER_PWG_ImageBoxBottom] = (int)header->cupsHeight - 1;
-  if (!header->cupsInteger[CUPS_RASTER_PWG_ImageBoxRight])
-    header->cupsInteger[CUPS_RASTER_PWG_ImageBoxRight] = (int)header->cupsWidth - 1;
-
   left   = header->cupsInteger[CUPS_RASTER_PWG_ImageBoxLeft];
   right  = header->cupsInteger[CUPS_RASTER_PWG_ImageBoxRight];
   top    = header->cupsInteger[CUPS_RASTER_PWG_ImageBoxTop];
   bottom = header->cupsInteger[CUPS_RASTER_PWG_ImageBoxBottom];
+
+  // An all-zero image box means the whole page; any other values are
+  // explicit, including a zero right or bottom edge.
+  if (left == 0 && top == 0 && right == 0 && bottom == 0) {
+    right = (int)header->cupsWidth - 1;
+    bottom = (int)header->cupsHeight - 1;
+  }
 
   // Clamp the image box to the page...
   if (left < 0)
@@ -153,6 +155,8 @@ rollo_dither_alloc(
   }
 
   // Allocate memory...
+  out_bytes = (size_t)dither->out_width * dither->in_height;
+
   if ((dither->input[0] = calloc(4 * (size_t)dither->in_width, sizeof(unsigned char))) == NULL)
   {
     fputs("ERROR: Unable to allocate input buffer.\n", stderr);
@@ -162,13 +166,16 @@ rollo_dither_alloc(
   for (i = 1; i < 4; i ++)
     dither->input[i] = dither->input[0] + (size_t)i * dither->in_width;
 
-  if ((dither->output = calloc((size_t)dither->out_width * dither->in_height, 1)) == NULL)
-  {
+  if ((dither->output = malloc(out_bytes)) == NULL) {
     fputs("ERROR: Unable to allocate output buffer.\n", stderr);
     free(dither->input[0]);
     memset(dither, 0, sizeof(rollo_dither_t));
     return (false);
   }
+
+  // Start with a blank bitmap so unwritten rows (for example after
+  // cancellation) do not print as solid black.
+  memset(dither->output, dither->out_white ? 0xff : 0x00, out_bytes);
 
 #ifdef DEBUG
   fprintf(stderr, "DEBUG: dither=[\n");

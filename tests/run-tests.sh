@@ -86,6 +86,23 @@ run_filter crop "$tmpdir/crop.ras" ""
 expect_line crop "SIZE 4 mm ,2 mm"
 check_bitmap crop 4 16 0xff
 
+# Explicit zero right/bottom edges stay single-column/single-row.
+"$MAKE_RASTER" "$tmpdir/col.ras" 64 16 8 W white 0 0 0 7
+run_filter col "$tmpdir/col.ras" ""
+expect_line col "SIZE 1 mm ,1 mm"
+check_bitmap col 1 8 0xff
+
+"$MAKE_RASTER" "$tmpdir/row.ras" 64 16 8 W white 0 0 7 0
+run_filter row "$tmpdir/row.ras" ""
+expect_line row "SIZE 1 mm ,1 mm"
+check_bitmap row 1 1 0xff
+
+# An all-zero image box still means the whole page.
+"$MAKE_RASTER" "$tmpdir/full.ras" 64 16 8 W white 0 0 0 0
+run_filter full "$tmpdir/full.ras" ""
+expect_line full "SIZE 8 mm ,2 mm"
+check_bitmap full 8 16 0xff
+
 # 4. Option handling.
 "$MAKE_RASTER" "$tmpdir/opts.ras" 64 16 8 W white
 run_filter opts "$tmpdir/opts.ras" "roAutoDotted=True roMediaTracking=Continuous roDarkness=12 roPrintRate=4"
@@ -100,6 +117,13 @@ run_filter dark "$tmpdir/dark.ras" ""
 expect_line dark "DENSITY 6"
 expect_line dark "SPEED 4"
 check_bitmap dark 8 120 0x00
+
+# Dark pages still reduce speed when darkness is already at the minimum.
+"$MAKE_RASTER" "$tmpdir/dark-low.ras" 64 120 8 W black
+run_filter dark-low "$tmpdir/dark-low.ras" "roDarkness=1 roPrintRate=6"
+expect_line dark-low "DENSITY 1"
+expect_line dark-low "SPEED 4"
+check_bitmap dark-low 8 120 0x00
 
 # 6. Error paths.
 if PPD="$PPD" "$FILTER" 1 user title >/dev/null 2>&1; then

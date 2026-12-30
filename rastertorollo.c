@@ -214,7 +214,12 @@ main(int  argc,				// I - Number of command-line arguments
     if (page_ok)
     {
       if (!end_page(&dither, ppd, &header))
+      {
         status = 1;
+        free(line);
+        line = NULL;
+        break;
+      }
     }
     else
     {
@@ -331,14 +336,15 @@ end_page(rollo_dither_t      *dither,	// I - Dither buffer
     }
   }
 
-  if (dark_page && darkness >= 2 && speed > 2)
+  if (dark_page && speed > 2)
   {
-    // Reduce darkness and print speed to print dark page...
+    // Reduce print speed (and darkness, if possible) to print dark page...
 #ifdef DEBUG
     fputs("DEBUG: Dark label, reduced print speed/darkness.\n", stderr);
 #endif // DEBUG
-    darkness -= 2;
-    speed    -= 2;
+    speed -= 2;
+    if (darkness >= 2)
+      darkness -= 2;
   }
   else
   {
