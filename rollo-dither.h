@@ -16,6 +16,8 @@
 #include <stdbool.h>
 
 #include "rollo-compat.h"
+#include "rollo-options.h"
+
 
 //
 // Constants...
@@ -53,6 +55,8 @@ typedef struct rollo_dither_s // Dithering state
 //
 
 extern bool rollo_dither_alloc(rollo_dither_t* dither, const rollo_matrix_t m,
+                               rollo_page_header_t* header, cups_cspace_t out_cspace);
+extern bool rollo_dither_start(rollo_dither_t* dither, rollo_quality_t quality,
                                rollo_page_header_t* header, cups_cspace_t out_cspace);
 extern void rollo_dither_finish(rollo_dither_t* dither);
 extern void rollo_dither_free(rollo_dither_t* dither);
