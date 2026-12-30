@@ -38,7 +38,7 @@ static volatile sig_atomic_t Canceled = 0;	// Non-zero if job is canceled
 //
 
 static void	cancel_job(int sig);
-static void	end_page(rollo_dither_t *dither, ppd_file_t *ppd, cups_page_header2_t *header);
+static bool	end_page(rollo_dither_t *dither, ppd_file_t *ppd, cups_page_header2_t *header);
 static bool	start_page(rollo_dither_t *dither, ppd_file_t *ppd, cups_page_header2_t *header);
 
 
@@ -175,7 +175,8 @@ main(int  argc,				// I - Number of command-line arguments
     }
 
     // Eject the page...
-    end_page(&dither, ppd, &header);
+    if (!end_page(&dither, ppd, &header))
+      status = 1;
 
     free(line);
     line = NULL;
@@ -215,7 +216,7 @@ cancel_job(int sig)			// I - Signal (unused)
 // 'end_page()' - Finish a page of graphics.
 //
 
-static void
+static bool				// O - `true` on success, `false` on error
 end_page(rollo_dither_t      *dither,	// I - Dither buffer
 	 ppd_file_t          *ppd,	// I - PPD file
 	 cups_page_header2_t *header)	// I - Page header
@@ -355,16 +356,25 @@ end_page(rollo_dither_t      *dither,	// I - Dither buffer
 
   printf("BITMAP 0,0,%u,%u,1,", dither->out_width, dither->in_height);
   if (fwrite(dither->output, 1, (size_t)dither->out_width * dither->in_height, stdout) != (size_t)dither->out_width * dither->in_height)
+  {
     fputs("ERROR: Unable to write bitmap.\n", stderr);
+    rollo_dither_free(dither);
+    return (false);
+  }
 
   // Eject page
-  puts("PRINT 1,1");
-  fflush(stdout);
+  if (puts("PRINT 1,1") == EOF || fflush(stdout) != 0 || ferror(stdout))
+  {
+    fputs("ERROR: Unable to write page commands.\n", stderr);
+    rollo_dither_free(dither);
+    return (false);
+  }
 
   // Free memory...
   rollo_dither_free(dither);
-}
 
+  return (true);
+}
 
 //
 // 'start_page()' - Start a page of graphics.
