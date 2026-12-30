@@ -109,4 +109,8 @@ if PPD="$tmpdir/does-not-exist.ppd" "$FILTER" 1 user title 1 "" "$tmpdir/opts.ra
   fail "missing PPD: expected non-zero exit"
 fi
 
+if PPD="" "$FILTER" 1 user title 1 "" "$tmpdir/opts.ras" >/dev/null 2>&1; then
+  fail "unset PPD: expected non-zero exit"
+fi
+
 echo "All tests passed."

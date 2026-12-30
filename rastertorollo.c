@@ -50,7 +50,7 @@ int					// O - Exit status
 main(int  argc,				// I - Number of command-line arguments
      char *argv[])			// I - Command-line arguments
 {
-  int			fd;		// File descriptor
+  int			fd; 		// File descriptor
   int			num_options;	// Number of options
   cups_option_t		*options;	// Options
   cups_raster_t		*ras;		// Raster stream for printing
@@ -61,6 +61,7 @@ main(int  argc,				// I - Number of command-line arguments
   unsigned		y;		// Current line
   unsigned char		*line = NULL;	// Line buffer
   int			status = 0;	// Exit status
+  const char		*ppd_file;	// PPD environment variable
   struct sigaction	sa;		// Signal action
 
 
@@ -81,7 +82,11 @@ main(int  argc,				// I - Number of command-line arguments
   if (argc == 7)
   {
     // Read from a file...
+#ifdef O_CLOEXEC
+    if ((fd = open(argv[6], O_RDONLY | O_CLOEXEC)) == -1)
+#else
     if ((fd = open(argv[6], O_RDONLY)) == -1)
+#endif
     {
       perror("ERROR: Unable to open raster file");
       sleep(1);
@@ -110,7 +115,18 @@ main(int  argc,				// I - Number of command-line arguments
 
   // Open the PPD file and apply options...
   num_options = cupsParseOptions(argv[5], 0, &options);
-  if ((ppd = ppdOpenFile(getenv("PPD"))) == NULL)
+
+  if ((ppd_file = getenv("PPD")) == NULL || !*ppd_file)
+  {
+    fputs("ERROR: The PPD environment variable is not set.\n", stderr);
+    cupsRasterClose(ras);
+    if (fd != 0)
+      close(fd);
+    cupsFreeOptions(num_options, options);
+    return (1);
+  }
+
+  if ((ppd = ppdOpenFile(ppd_file)) == NULL)
   {
     ppd_status_t	ppd_status;	// PPD error
     int		linenum;	// Line number
@@ -119,7 +135,7 @@ main(int  argc,				// I - Number of command-line arguments
 
     ppd_status = ppdLastError(&linenum);
 
-    fprintf(stderr, "DEBUG: %s on line %d.\n", ppdErrorString(ppd_status), linenum);
+    fprintf(stderr, "ERROR: %s on line %d.\n", ppdErrorString(ppd_status), linenum);
 
     cupsRasterClose(ras);
     if (fd != 0)
@@ -147,9 +163,17 @@ main(int  argc,				// I - Number of command-line arguments
     }
 
     if (header.cupsBytesPerLine == 0 ||
-        (line = malloc(header.cupsBytesPerLine)) == NULL)
+        (size_t)header.cupsBytesPerLine < ((size_t)header.cupsWidth * header.cupsBitsPerPixel + 7) / 8)
     {
-      perror("ERROR: Unable to allocate memory");
+      fputs("ERROR: Invalid raster line size.\n", stderr);
+      rollo_dither_free(&dither);
+      status = 1;
+      break;
+    }
+
+    if ((line = malloc(header.cupsBytesPerLine)) == NULL)
+    {
+      fputs("ERROR: Unable to allocate line buffer.\n", stderr);
       rollo_dither_free(&dither);
       status = 1;
       break;
@@ -158,6 +182,8 @@ main(int  argc,				// I - Number of command-line arguments
     page ++;
 
     fprintf(stderr, "PAGE: %u 1\n", page);
+
+    bool page_ok = true;
 
     // Loop for each line on the page...
     for (y = 0; y < header.cupsHeight && !Canceled; y ++)
@@ -168,16 +194,30 @@ main(int  argc,				// I - Number of command-line arguments
 
       // Read a line of graphics...
       if (cupsRasterReadPixels(ras, line, header.cupsBytesPerLine) < 1)
+      {
+        if (!Canceled)
+        {
+          fputs("ERROR: Unable to read raster data.\n", stderr);
+          status = 1;
+          page_ok = false;
+        }
         break;
+      }
 
       // Write it to the printer...
       rollo_dither_line(&dither, y, line);
     }
 
     // Eject the page...
-    if (!end_page(&dither, ppd, &header))
-      status = 1;
-
+    if (page_ok)
+    {
+      if (!end_page(&dither, ppd, &header))
+        status = 1;
+    }
+    else
+    {
+      rollo_dither_free(&dither);
+    }
     free(line);
     line = NULL;
 
