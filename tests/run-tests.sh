@@ -114,6 +114,17 @@ if PPD="" "$FILTER" 1 user title 1 "" "$tmpdir/opts.ras" >/dev/null 2>&1; then
   fail "unset PPD: expected non-zero exit"
 fi
 
+"$MAKE_RASTER" "$tmpdir/wide.ras" 840 16 8 W white
+if PPD="$PPD" "$FILTER" 1 user title 1 "" "$tmpdir/wide.ras" >/dev/null 2>&1; then
+  fail "page wider than print head: expected non-zero exit"
+fi
+
+"$MAKE_RASTER" "$tmpdir/rgb.ras" 64 16 8 R white
+if PPD="$PPD" "$FILTER" 1 user title 1 "" "$tmpdir/rgb.ras" >/dev/null 2>&1; then
+  fail "unsupported color space: expected non-zero exit"
+fi
+
+
 # 7. Top and bottom bitmap rows are dithered like interior rows.
 for cs in W K; do
   name="gradient-$cs"

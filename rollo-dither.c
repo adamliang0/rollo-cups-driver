@@ -106,7 +106,13 @@ rollo_dither_alloc(
   dither->in_height = (unsigned)(bottom - top + 1);
   dither->out_width = (dither->in_width + 7) / 8;
 
-  if (dither->in_width > 65536 || dither->in_height > 65536)
+  if (dither->in_width > ROLLO_DOT_WIDTH)
+  {
+    fprintf(stderr, "ERROR: Page width %u exceeds print head width %u.\n", dither->in_width, ROLLO_DOT_WIDTH);
+    return (false);
+  }
+
+  if (dither->in_height > 65536)
   {
     fputs("ERROR: Page too large.\n", stderr);
     return (false);			// Protect against large allocations
@@ -119,16 +125,18 @@ rollo_dither_alloc(
   {
     case CUPS_CSPACE_W :
     case CUPS_CSPACE_SW :
-    case CUPS_CSPACE_RGB :
-    case CUPS_CSPACE_SRGB :
-    case CUPS_CSPACE_ADOBERGB :
         dither->in_white = 255;
         break;
 
-    default :
+    case CUPS_CSPACE_K :
         dither->in_white = 0;
         break;
+
+    default :
+        fprintf(stderr, "ERROR: Unsupported color space %d.\n", (int)header->cupsColorSpace);
+        return (false);
   }
+
 
   switch (out_cspace)
   {

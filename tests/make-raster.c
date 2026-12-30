@@ -2,9 +2,9 @@
 //
 // Create a synthetic CUPS raster page for testing.
 //
-// Usage: make-raster FILE WIDTH HEIGHT BPP CSPACE PATTERN [LEFT TOP RIGHT BOTTOM]
+// Usage: make-raster FILE WIDTH HEIGHT BPP W|K|R white|black|gradient [LEFT TOP RIGHT BOTTOM]
 //
-// CSPACE is W or K; PATTERN is white, black, or gradient.
+// CSPACE is W, K, or R; PATTERN is white, black, or gradient.
 //
 
 #include "config.h"
@@ -90,9 +90,10 @@ main(int argc, char *argv[])
   header.cupsHeight            = height;
   header.cupsBitsPerPixel      = bpp;
   header.cupsBitsPerColor      = bpp;
-  header.cupsColorSpace        = cspace[0] == 'K' ? CUPS_CSPACE_K : CUPS_CSPACE_W;
+  header.cupsColorSpace        = !strcmp(cspace, "K") ? CUPS_CSPACE_K :
+                                 !strcmp(cspace, "R") ? CUPS_CSPACE_RGB : CUPS_CSPACE_W;
   header.cupsColorOrder        = CUPS_ORDER_CHUNKED;
-  header.cupsNumColors         = 1;
+  header.cupsNumColors         = !strcmp(cspace, "R") ? 3 : 1;
   header.cupsBytesPerLine      = (unsigned)linebytes;
   header.HWResolution[0]       = 203;
   header.HWResolution[1]       = 203;
