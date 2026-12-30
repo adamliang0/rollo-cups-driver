@@ -4,11 +4,17 @@
 /config.log
 /config.status
 /stamp-h1
-/.deps/
-/*.o
+.deps/
+*.o
+*.dirstamp
 /rastertorollo
 clang.log
 cppcheck.log
+test-suite.log
+tests/*.log
+tests/*.trs
+/tests/make-raster
+/tests/check-output
 
 # Autotools caches
 /autom4te.cache/

@@ -37,7 +37,8 @@ EXTRA_DIST	=	\
 		debian/rules \
 		debian/source/format \
 		makedebpkg \
-		rollo-cups-driver.spec
+		rollo-cups-driver.spec \
+		tests/run-tests.sh
 
 
 # Extra clean targets...
@@ -65,3 +66,17 @@ cppcheck:
 	@test -s cppcheck.log && (echo ""; echo "Errors detected:"; echo ""; cat cppcheck.log; exit 1) || exit 0
 
 .PHONY: clang cppcheck
+
+
+# Regression tests...
+TESTS = tests/run-tests.sh
+check_PROGRAMS = tests/make-raster tests/check-output
+
+tests_make_raster_SOURCES = tests/make-raster.c
+tests_make_raster_LDADD = $(CUPS_LIBS)
+tests_check_output_SOURCES = tests/check-output.c
+
+AM_TESTS_ENVIRONMENT = \
+	BUILD_DIR=$(abs_builddir); export BUILD_DIR; \
+	SRC_DIR=$(abs_srcdir); export SRC_DIR; \
+	PPD=$(abs_srcdir)/rollo-x1038.ppd; export PPD;

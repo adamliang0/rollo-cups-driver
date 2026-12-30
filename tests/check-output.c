@@ -1,0 +1,133 @@
+//
+// Verify the printer command stream produced by rastertorollo.
+//
+// Usage: check-output FILE WIDTH HEIGHT BYTEVALUE
+//
+// Checks that the BITMAP dimensions match, every bitmap byte equals
+// BYTEVALUE, and the stream ends with PRINT 1,1.
+//
+
+#include "config.h"
+
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+int
+main(int argc, char *argv[])
+{
+  const char *path;
+  unsigned expected_width, expected_height, expected_value;
+  FILE *fp;
+  long filesize;
+  unsigned char *data;
+  unsigned char *bitmap, *end;
+  size_t datalen;
+  unsigned width, height, value, x, y;
+  int n;
+
+
+  if (argc != 5)
+  {
+    fputs("Usage: check-output FILE WIDTH HEIGHT BYTEVALUE\n", stderr);
+    return (1);
+  }
+
+  path             = argv[1];
+  expected_width   = (unsigned)strtoul(argv[2], NULL, 10);
+  expected_height  = (unsigned)strtoul(argv[3], NULL, 10);
+  expected_value   = (unsigned)strtoul(argv[4], NULL, 0);
+
+  if ((fp = fopen(path, "rb")) == NULL)
+  {
+    perror("check-output: fopen");
+    return (1);
+  }
+
+  if (fseek(fp, 0, SEEK_END) != 0 || (filesize = ftell(fp)) < 0 || fseek(fp, 0, SEEK_SET) != 0)
+  {
+    fputs("check-output: unable to size file\n", stderr);
+    fclose(fp);
+    return (1);
+  }
+
+  if ((data = malloc((size_t)filesize + 1)) == NULL)
+  {
+    fputs("check-output: out of memory\n", stderr);
+    fclose(fp);
+    return (1);
+  }
+
+  if (fread(data, 1, (size_t)filesize, fp) != (size_t)filesize)
+  {
+    fputs("check-output: unable to read file\n", stderr);
+    free(data);
+    fclose(fp);
+    return (1);
+  }
+
+  fclose(fp);
+  data[filesize] = '\0';
+
+  // Find the BITMAP command line...
+  bitmap = NULL;
+  for (y = 0; y < (unsigned)filesize; y ++)
+  {
+    if (!strncmp((char *)data + y, "BITMAP ", 7) && (y == 0 || data[y - 1] == '\n'))
+    {
+      bitmap = data + y;
+      break;
+    }
+  }
+
+  if (bitmap == NULL)
+  {
+    fputs("check-output: no BITMAP command found\n", stderr);
+    free(data);
+    return (1);
+  }
+
+  if (sscanf((char *)bitmap, "BITMAP 0,0,%u,%u,1,%n", &width, &height, &n) != 2)
+  {
+    fputs("check-output: malformed BITMAP command\n", stderr);
+    free(data);
+    return (1);
+  }
+
+  if (width != expected_width || height != expected_height)
+  {
+    fprintf(stderr, "check-output: expected bitmap %ux%u, got %ux%u\n", expected_width, expected_height, width, height);
+    free(data);
+    return (1);
+  }
+
+  bitmap += n;
+  datalen = (size_t)width * (size_t)height;
+  end     = bitmap + datalen;
+
+  if ((size_t)(end - data) + 10 > (size_t)filesize ||
+      memcmp(end, "PRINT 1,1\n", 10) != 0)
+  {
+    fputs("check-output: missing PRINT command after bitmap\n", stderr);
+    free(data);
+    return (1);
+  }
+
+  for (y = 0; y < height; y ++)
+  {
+    for (x = 0; x < width; x ++)
+    {
+      value = bitmap[(size_t)y * width + x];
+
+      if (value != expected_value)
+      {
+        fprintf(stderr, "check-output: bitmap byte at row %u col %u is 0x%02x, expected 0x%02x\n", y, x, value, expected_value);
+        free(data);
+        return (1);
+      }
+    }
+  }
+
+  free(data);
+  return (0);
+}
