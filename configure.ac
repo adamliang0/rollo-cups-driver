@@ -174,7 +174,23 @@ AS_IF([test "x$with_sanitizer" != "xno"], [
 #endif
 ]], [[]])], [
     AC_MSG_RESULT([no])
-    ROLLO_CFLAGS="$ROLLO_CFLAGS -D_FORTIFY_SOURCE=3"
+    rollo_fortify=""
+    for rollo_level in 3 2; do
+      AC_MSG_CHECKING([whether the compiler supports _FORTIFY_SOURCE=$rollo_level])
+      rollo_save_CFLAGS="$CFLAGS"
+      CFLAGS="$CFLAGS -Werror -D_FORTIFY_SOURCE=$rollo_level"
+      AC_COMPILE_IFELSE([AC_LANG_PROGRAM([[]], [[]])], [
+        AC_MSG_RESULT([yes])
+        rollo_fortify="$rollo_level"
+      ], [
+        AC_MSG_RESULT([no])
+      ])
+      CFLAGS="$rollo_save_CFLAGS"
+      test -n "$rollo_fortify" && break
+    done
+    AS_IF([test -n "$rollo_fortify"], [
+      ROLLO_CFLAGS="$ROLLO_CFLAGS -D_FORTIFY_SOURCE=$rollo_fortify"
+    ])
   ], [
     AC_MSG_RESULT([yes])
   ])

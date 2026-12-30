@@ -6523,7 +6523,47 @@ then :
 
     { printf '%s\n' "$as_me:${as_lineno-$LINENO}: result: no" >&5
 printf '%s\n' "no" >&6; }
-    ROLLO_CFLAGS="$ROLLO_CFLAGS -D_FORTIFY_SOURCE=3"
+    rollo_fortify=""
+    for rollo_level in 3 2; do
+      { printf '%s\n' "$as_me:${as_lineno-$LINENO}: checking whether the compiler supports _FORTIFY_SOURCE=$rollo_level" >&5
+printf %s "checking whether the compiler supports _FORTIFY_SOURCE=$rollo_level... " >&6; }
+      rollo_save_CFLAGS="$CFLAGS"
+      CFLAGS="$CFLAGS -Werror -D_FORTIFY_SOURCE=$rollo_level"
+      cat confdefs.h - <<_ACEOF >conftest.$ac_ext
+/* end confdefs.h.  */
+
+int
+main (void)
+{
+
+  ;
+  return 0;
+}
+_ACEOF
+if ac_fn_c_try_compile "$LINENO"
+then :
+
+        { printf '%s\n' "$as_me:${as_lineno-$LINENO}: result: yes" >&5
+printf '%s\n' "yes" >&6; }
+        rollo_fortify="$rollo_level"
+
+else case e in #(
+  e)
+        { printf '%s\n' "$as_me:${as_lineno-$LINENO}: result: no" >&5
+printf '%s\n' "no" >&6; }
+       ;;
+esac
+fi
+rm -f core conftest.err conftest.$ac_objext conftest.beam conftest.$ac_ext
+      CFLAGS="$rollo_save_CFLAGS"
+      test -n "$rollo_fortify" && break
+    done
+    if test -n "$rollo_fortify"
+then :
+
+      ROLLO_CFLAGS="$ROLLO_CFLAGS -D_FORTIFY_SOURCE=$rollo_fortify"
+
+fi
 
 else case e in #(
   e)
