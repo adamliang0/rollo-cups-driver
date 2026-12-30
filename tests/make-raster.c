@@ -21,7 +21,7 @@ int
 main(int argc, char *argv[])
 {
   const char *path, *cspace, *pattern;
-  unsigned width, height, bpp;
+  unsigned width, height, bpp, numcolors;
   int left = 0, top = 0, right, bottom;
   int fd;
   cups_raster_t *ras;
@@ -43,6 +43,7 @@ main(int argc, char *argv[])
   bpp     = (unsigned)strtoul(argv[4], NULL, 10);
   cspace  = argv[5];
   pattern = argv[6];
+  numcolors = !strcmp(cspace, "R") ? 3 : 1;
 
   if (argc == 11)
   {
@@ -76,7 +77,7 @@ main(int argc, char *argv[])
     return (1);
   }
 
-  linebytes = (size_t)((width * bpp + 7) / 8);
+  linebytes = (size_t)((width * bpp * numcolors + 7) / 8);
   if ((line = calloc(1, linebytes)) == NULL)
   {
     fputs("make-raster: out of memory\n", stderr);
@@ -88,12 +89,12 @@ main(int argc, char *argv[])
   memset(&header, 0, sizeof(header));
   header.cupsWidth             = width;
   header.cupsHeight            = height;
-  header.cupsBitsPerPixel      = bpp;
+  header.cupsBitsPerPixel      = bpp * numcolors;
   header.cupsBitsPerColor      = bpp;
   header.cupsColorSpace        = !strcmp(cspace, "K") ? CUPS_CSPACE_K :
                                  !strcmp(cspace, "R") ? CUPS_CSPACE_RGB : CUPS_CSPACE_W;
   header.cupsColorOrder        = CUPS_ORDER_CHUNKED;
-  header.cupsNumColors         = !strcmp(cspace, "R") ? 3 : 1;
+  header.cupsNumColors         = numcolors;
   header.cupsBytesPerLine      = (unsigned)linebytes;
   header.HWResolution[0]       = 203;
   header.HWResolution[1]       = 203;
@@ -117,12 +118,17 @@ main(int argc, char *argv[])
     {
       for (x = 0; x < width; x ++)
       {
-        if (!strcmp(pattern, "white"))
-          line[x] = cspace[0] == 'K' ? 0 : 255;
-        else if (!strcmp(pattern, "black"))
-          line[x] = cspace[0] == 'K' ? 255 : 0;
-        else
-          line[x] = (unsigned char)(width > 1 ? x * 255 / (width - 1) : 128);
+        unsigned c;
+
+        for (c = 0; c < numcolors; c ++)
+        {
+          if (!strcmp(pattern, "white"))
+            line[x * numcolors + c] = cspace[0] == 'K' ? 0 : 255;
+          else if (!strcmp(pattern, "black"))
+            line[x * numcolors + c] = cspace[0] == 'K' ? 255 : 0;
+          else
+            line[x * numcolors + c] = (unsigned char)(width > 1 ? x * 255 / (width - 1) : 128);
+        }
       }
     }
     else
