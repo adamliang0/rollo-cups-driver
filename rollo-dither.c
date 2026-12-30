@@ -137,7 +137,6 @@ rollo_dither_alloc(
         return (false);
   }
 
-
   switch (out_cspace)
   {
     case CUPS_CSPACE_W :
