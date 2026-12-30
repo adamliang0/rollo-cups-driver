@@ -164,6 +164,7 @@ main(int  argc,				// I - Number of command-line arguments
     }
 
     if (header.cupsBytesPerLine == 0 ||
+        header.cupsBytesPerLine > 65536 ||
         (size_t)header.cupsBytesPerLine < ((size_t)header.cupsWidth * header.cupsBitsPerPixel + 7) / 8)
     {
       fputs("ERROR: Invalid raster line size.\n", stderr);
@@ -194,7 +195,7 @@ main(int  argc,				// I - Number of command-line arguments
         fprintf(stderr, "ATTR: job-media-progress=%u\n", (unsigned)(100 * y / header.cupsHeight));
 
       // Read a line of graphics...
-      if (cupsRasterReadPixels(ras, line, header.cupsBytesPerLine) < 1)
+      if (cupsRasterReadPixels(ras, line, header.cupsBytesPerLine) != header.cupsBytesPerLine)
       {
         if (!Canceled)
         {

@@ -124,6 +124,12 @@ if PPD="$PPD" "$FILTER" 1 user title 1 "" "$tmpdir/rgb.ras" >/dev/null 2>&1; the
   fail "unsupported color space: expected non-zero exit"
 fi
 
+# Truncated final raster line must fail instead of reusing the previous line.
+size=$(wc -c < "$tmpdir/opts.ras")
+dd if="$tmpdir/opts.ras" of="$tmpdir/trunc.ras" bs=1 count=$((size - 1)) 2>/dev/null
+if PPD="$PPD" "$FILTER" 1 user title 1 "" "$tmpdir/trunc.ras" >/dev/null 2>&1; then
+  fail "truncated raster line: expected non-zero exit"
+fi
 
 # 7. Top and bottom bitmap rows are dithered like interior rows.
 for cs in W K; do
