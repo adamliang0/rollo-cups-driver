@@ -70,69 +70,111 @@ dnl Installation directories...
 AC_ARG_WITH([cups-datadir], AS_HELP_STRING([--with-cups-datadir=DIR], [CUPS data directory, default: auto-detect]), [], [with_cups_datadir=no])
 AC_ARG_WITH([cups-serverbin], AS_HELP_STRING([--with-cups-serverbin=DIR], [CUPS server binary directory, default: auto-detect]), [], [with_cups_serverbin=no])
 
-dnl CUPS library...
+dnl CUPS and PAPPL libraries...
+AC_ARG_ENABLE([pappl],
+  AS_HELP_STRING([--enable-pappl], [build the PAPPL printer application, default: auto]),
+  [], [enable_pappl=auto])
+
 AC_PATH_TOOL([PKG_CONFIG], [pkg-config])
 AC_PATH_TOOL([CUPS_CONFIG], [cups-config])
+build_pappl="no"
 cups_found="no"
 
-AC_MSG_CHECKING([for CUPS library v2.2 or higher])
-AS_IF([test -n "$PKG_CONFIG" && "$PKG_CONFIG" --exists cups], [
-  CUPS_VERSION="$("$PKG_CONFIG" --modversion cups)"
-  CUPS_CFLAGS="$("$PKG_CONFIG" --cflags cups)"
-  CUPS_LIBS="$("$PKG_CONFIG" --libs cups)"
-  AS_IF([test -n "$PKG_CONFIG" && "$PKG_CONFIG" --exists cupsimage], [
-    CUPS_LIBS="$("$PKG_CONFIG" --libs cupsimage) $CUPS_LIBS"
+AC_MSG_CHECKING([for CUPS v3 and PAPPL v2])
+AS_IF([test "x$enable_pappl" != "xno" && test -n "$PKG_CONFIG" && "$PKG_CONFIG" --exists cups3 && "$PKG_CONFIG" --exists pappl2], [
+  CUPS_VERSION="$("$PKG_CONFIG" --modversion cups3)"
+  CUPS_CFLAGS="$("$PKG_CONFIG" --cflags cups3)"
+  CUPS_LIBS="$("$PKG_CONFIG" --libs cups3)"
+  PAPPL_VERSION="$("$PKG_CONFIG" --modversion pappl2)"
+  PAPPL_CFLAGS="$("$PKG_CONFIG" --cflags pappl2)"
+  PAPPL_LIBS="$("$PKG_CONFIG" --libs pappl2)"
+  pappl_ver_major="${PAPPL_VERSION%%.*}"
+  AS_IF([test "$pappl_ver_major" -lt 2], [
+    AC_MSG_RESULT([no])
+    AC_MSG_ERROR([PAPPL 2 or later is required for the Rollo printer application.])
   ])
-  CUPS_DATADIR="$("$PKG_CONFIG" --variable=cups_datadir cups)"
-  CUPS_SERVERBIN="$("$PKG_CONFIG" --variable=cups_serverbin cups)"
+  build_pappl="yes"
   cups_found="yes"
-], [test -n "$CUPS_CONFIG"], [
-  CUPS_VERSION="$("$CUPS_CONFIG" --version)"
-  CUPS_CFLAGS="$("$CUPS_CONFIG" --cflags)"
-  CUPS_LIBS="$("$CUPS_CONFIG" --image --libs)"
-  CUPS_DATADIR="$("$CUPS_CONFIG" --datadir)"
-  CUPS_SERVERBIN="$("$CUPS_CONFIG" --serverbin)"
-  cups_found="yes"
-])
-
-AS_IF([test "x$cups_found" = "xyes"], [
-  cups_ver_major="${CUPS_VERSION%%.*}"
-  cups_ver_rest="${CUPS_VERSION#*.}"
-  cups_ver_minor="${cups_ver_rest%%.*}"
-
-  AS_IF([test "$cups_ver_major" -lt 2 || { test "$cups_ver_major" -eq 2 && test "$cups_ver_minor" -lt 2; }], [
-    AC_MSG_RESULT([no, v$CUPS_VERSION found])
-    AC_MSG_ERROR([CUPS 2.2 or later is required for the Rollo CUPS printer driver.])
-  ])
-
-  AC_MSG_RESULT([yes, v$CUPS_VERSION])
-
-  AS_IF([test "x$with_cups_datadir" != "xno"], [
-    CUPS_DATADIR="$with_cups_datadir"
-  ])
-  AS_IF([test "x$with_cups_serverbin" != "xno"], [
-    CUPS_SERVERBIN="$with_cups_serverbin"
-  ])
-
-  AS_IF([test -z "$CUPS_DATADIR" || test -z "$CUPS_SERVERBIN"], [
-    AC_MSG_ERROR([Unable to determine the CUPS data and server binary directories.])
-  ])
-
-  rollo_save_CPPFLAGS="$CPPFLAGS"
-  CPPFLAGS="$CPPFLAGS $CUPS_CFLAGS"
-  AC_CHECK_HEADERS([cups/cups.h cups/ppd.h cups/raster.h], [], [
-    AC_MSG_ERROR([CUPS development headers are required for the Rollo CUPS printer driver.])
-  ])
-  CPPFLAGS="$rollo_save_CPPFLAGS"
+  AC_MSG_RESULT([yes, CUPS v$CUPS_VERSION, PAPPL v$PAPPL_VERSION])
 ], [
   AC_MSG_RESULT([no])
-  AC_MSG_ERROR([CUPS 2.2 or later is required for the Rollo CUPS printer driver.])
+  AS_IF([test "x$enable_pappl" = "xyes"], [
+    AC_MSG_ERROR([PAPPL 2 and CUPS 3 are required for --enable-pappl.])
+  ])
+])
+
+AS_IF([test "x$build_pappl" = "xyes"], [
+  rollo_save_CPPFLAGS="$CPPFLAGS"
+  CPPFLAGS="$CPPFLAGS $CUPS_CFLAGS $PAPPL_CFLAGS"
+  AC_CHECK_HEADERS([cups/cups.h cups/raster.h cups/pwg.h pappl/pappl.h], [], [
+    AC_MSG_ERROR([CUPS 3 and PAPPL 2 development headers are required for the Rollo printer application.])
+  ])
+  CPPFLAGS="$rollo_save_CPPFLAGS"
+  CUPS_DATADIR=""
+  CUPS_SERVERBIN=""
+], [
+  AC_MSG_CHECKING([for CUPS library v2.2 or higher])
+  AS_IF([test -n "$PKG_CONFIG" && "$PKG_CONFIG" --exists cups], [
+    CUPS_VERSION="$("$PKG_CONFIG" --modversion cups)"
+    CUPS_CFLAGS="$("$PKG_CONFIG" --cflags cups)"
+    CUPS_LIBS="$("$PKG_CONFIG" --libs cups)"
+    AS_IF([test -n "$PKG_CONFIG" && "$PKG_CONFIG" --exists cupsimage], [
+      CUPS_LIBS="$("$PKG_CONFIG" --libs cupsimage) $CUPS_LIBS"
+    ])
+    CUPS_DATADIR="$("$PKG_CONFIG" --variable=cups_datadir cups)"
+    CUPS_SERVERBIN="$("$PKG_CONFIG" --variable=cups_serverbin cups)"
+    cups_found="yes"
+  ], [test -n "$CUPS_CONFIG"], [
+    CUPS_VERSION="$("$CUPS_CONFIG" --version)"
+    CUPS_CFLAGS="$("$CUPS_CONFIG" --cflags)"
+    CUPS_LIBS="$("$CUPS_CONFIG" --image --libs)"
+    CUPS_DATADIR="$("$CUPS_CONFIG" --datadir)"
+    CUPS_SERVERBIN="$("$CUPS_CONFIG" --serverbin)"
+    cups_found="yes"
+  ])
+
+  AS_IF([test "x$cups_found" = "xyes"], [
+    cups_ver_major="${CUPS_VERSION%%.*}"
+    cups_ver_rest="${CUPS_VERSION#*.}"
+    cups_ver_minor="${cups_ver_rest%%.*}"
+
+    AS_IF([test "$cups_ver_major" -lt 2 || { test "$cups_ver_major" -eq 2 && test "$cups_ver_minor" -lt 2; }], [
+      AC_MSG_RESULT([no, v$CUPS_VERSION found])
+      AC_MSG_ERROR([CUPS 2.2 or later is required for the Rollo CUPS printer driver.])
+    ])
+
+    AC_MSG_RESULT([yes, v$CUPS_VERSION])
+
+    AS_IF([test "x$with_cups_datadir" != "xno"], [
+      CUPS_DATADIR="$with_cups_datadir"
+    ])
+    AS_IF([test "x$with_cups_serverbin" != "xno"], [
+      CUPS_SERVERBIN="$with_cups_serverbin"
+    ])
+
+    AS_IF([test -z "$CUPS_DATADIR" || test -z "$CUPS_SERVERBIN"], [
+      AC_MSG_ERROR([Unable to determine the CUPS data and server binary directories.])
+    ])
+
+    rollo_save_CPPFLAGS="$CPPFLAGS"
+    CPPFLAGS="$CPPFLAGS $CUPS_CFLAGS"
+    AC_CHECK_HEADERS([cups/cups.h cups/ppd.h cups/raster.h], [], [
+      AC_MSG_ERROR([CUPS development headers are required for the Rollo CUPS printer driver.])
+    ])
+    CPPFLAGS="$rollo_save_CPPFLAGS"
+  ], [
+    AC_MSG_RESULT([no])
+    AC_MSG_ERROR([CUPS 2.2 or later is required for the Rollo CUPS printer driver.])
+  ])
 ])
 
 AC_SUBST([CUPS_CFLAGS])
 AC_SUBST([CUPS_LIBS])
 AC_SUBST([CUPS_DATADIR])
 AC_SUBST([CUPS_SERVERBIN])
+AC_SUBST([PAPPL_CFLAGS])
+AC_SUBST([PAPPL_LIBS])
+AM_CONDITIONAL([BUILD_PAPPL], [test "x$build_pappl" = "xyes"])
 
 
 dnl Extra compiler options...

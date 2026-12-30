@@ -101,42 +101,85 @@ PRE_UNINSTALL = :
 POST_UNINSTALL = :
 build_triplet = @build@
 host_triplet = @host@
-cupsfilters_PROGRAMS = rastertorollo$(EXEEXT)
-check_PROGRAMS = tests/make-raster$(EXEEXT) \
-	tests/check-output$(EXEEXT) tests/check-options$(EXEEXT)
+@BUILD_PAPPL_TRUE@bin_PROGRAMS = rollo-pappl$(EXEEXT)
+@BUILD_PAPPL_FALSE@cupsfilters_PROGRAMS = rastertorollo$(EXEEXT)
+@BUILD_PAPPL_FALSE@TESTS = tests/run-tests.sh
+@BUILD_PAPPL_TRUE@TESTS = tests/check-pappl$(EXEEXT)
+@BUILD_PAPPL_FALSE@check_PROGRAMS = tests/make-raster$(EXEEXT) \
+@BUILD_PAPPL_FALSE@	tests/check-output$(EXEEXT) \
+@BUILD_PAPPL_FALSE@	tests/check-options$(EXEEXT)
+@BUILD_PAPPL_TRUE@check_PROGRAMS = tests/check-pappl$(EXEEXT)
 subdir = .
 ACLOCAL_M4 = $(top_srcdir)/aclocal.m4
 am__aclocal_m4_deps = $(top_srcdir)/configure.ac
 am__configure_deps = $(am__aclocal_m4_deps) $(CONFIGURE_DEPENDENCIES) \
 	$(ACLOCAL_M4)
 DIST_COMMON = $(srcdir)/Makefile.am $(top_srcdir)/configure \
-	$(am__configure_deps) $(dist_ppdmodel_DATA) $(am__DIST_COMMON)
+	$(am__configure_deps) $(am__dist_ppdmodel_DATA_DIST) \
+	$(am__DIST_COMMON)
 am__CONFIG_DISTCLEAN_FILES = config.status config.cache config.log \
  configure.lineno config.status.lineno
 mkinstalldirs = $(install_sh) -d
 CONFIG_HEADER = config.h
 CONFIG_CLEAN_FILES = rollo-x1038.ppd
 CONFIG_CLEAN_VPATH_FILES =
-am__installdirs = "$(DESTDIR)$(cupsfiltersdir)" \
+am__installdirs = "$(DESTDIR)$(bindir)" "$(DESTDIR)$(cupsfiltersdir)" \
 	"$(DESTDIR)$(ppdmodeldir)"
-PROGRAMS = $(cupsfilters_PROGRAMS)
-am_rastertorollo_OBJECTS = rastertorollo.$(OBJEXT) \
-	rollo-dither.$(OBJEXT) rollo-options.$(OBJEXT) \
+PROGRAMS = $(bin_PROGRAMS) $(cupsfilters_PROGRAMS)
+am__rastertorollo_SOURCES_DIST = rastertorollo.c rollo-compat.h \
+	rollo-dither.c rollo-dither.h rollo-options.c rollo-options.h \
+	rollo-output.c rollo-output.h
+am__objects_1 = rollo-dither.$(OBJEXT) rollo-options.$(OBJEXT) \
 	rollo-output.$(OBJEXT)
+@BUILD_PAPPL_FALSE@am_rastertorollo_OBJECTS = rastertorollo.$(OBJEXT) \
+@BUILD_PAPPL_FALSE@	$(am__objects_1)
 rastertorollo_OBJECTS = $(am_rastertorollo_OBJECTS)
 am__DEPENDENCIES_1 =
-rastertorollo_DEPENDENCIES = $(am__DEPENDENCIES_1)
+@BUILD_PAPPL_FALSE@rastertorollo_DEPENDENCIES = $(am__DEPENDENCIES_1)
+am__rollo_pappl_SOURCES_DIST = rollo-pappl.c rollo-pappl.h \
+	rollo-compat.h rollo-dither.c rollo-dither.h rollo-options.c \
+	rollo-options.h rollo-output.c rollo-output.h
+am__objects_2 = rollo_pappl-rollo-dither.$(OBJEXT) \
+	rollo_pappl-rollo-options.$(OBJEXT) \
+	rollo_pappl-rollo-output.$(OBJEXT)
+@BUILD_PAPPL_TRUE@am_rollo_pappl_OBJECTS =  \
+@BUILD_PAPPL_TRUE@	rollo_pappl-rollo-pappl.$(OBJEXT) \
+@BUILD_PAPPL_TRUE@	$(am__objects_2)
+rollo_pappl_OBJECTS = $(am_rollo_pappl_OBJECTS)
+@BUILD_PAPPL_TRUE@rollo_pappl_DEPENDENCIES = $(am__DEPENDENCIES_1) \
+@BUILD_PAPPL_TRUE@	$(am__DEPENDENCIES_1)
+am__tests_check_options_SOURCES_DIST = tests/check-options.c \
+	rollo-options.c rollo-options.h
 am__dirstamp = $(am__leading_dot)dirstamp
-am_tests_check_options_OBJECTS = tests/check-options.$(OBJEXT) \
-	rollo-options.$(OBJEXT)
+@BUILD_PAPPL_FALSE@am_tests_check_options_OBJECTS =  \
+@BUILD_PAPPL_FALSE@	tests/check-options.$(OBJEXT) \
+@BUILD_PAPPL_FALSE@	rollo-options.$(OBJEXT)
 tests_check_options_OBJECTS = $(am_tests_check_options_OBJECTS)
 tests_check_options_LDADD = $(LDADD)
-am_tests_check_output_OBJECTS = tests/check-output.$(OBJEXT)
+am__tests_check_output_SOURCES_DIST = tests/check-output.c
+@BUILD_PAPPL_FALSE@am_tests_check_output_OBJECTS =  \
+@BUILD_PAPPL_FALSE@	tests/check-output.$(OBJEXT)
 tests_check_output_OBJECTS = $(am_tests_check_output_OBJECTS)
 tests_check_output_LDADD = $(LDADD)
-am_tests_make_raster_OBJECTS = tests/make-raster.$(OBJEXT)
+am__tests_check_pappl_SOURCES_DIST = tests/check-pappl.c rollo-pappl.c \
+	rollo-pappl.h rollo-compat.h rollo-dither.c rollo-dither.h \
+	rollo-options.c rollo-options.h rollo-output.c rollo-output.h
+am__objects_3 = tests_check_pappl-rollo-dither.$(OBJEXT) \
+	tests_check_pappl-rollo-options.$(OBJEXT) \
+	tests_check_pappl-rollo-output.$(OBJEXT)
+@BUILD_PAPPL_TRUE@am_tests_check_pappl_OBJECTS =  \
+@BUILD_PAPPL_TRUE@	tests/check_pappl-check-pappl.$(OBJEXT) \
+@BUILD_PAPPL_TRUE@	tests_check_pappl-rollo-pappl.$(OBJEXT) \
+@BUILD_PAPPL_TRUE@	$(am__objects_3)
+tests_check_pappl_OBJECTS = $(am_tests_check_pappl_OBJECTS)
+@BUILD_PAPPL_TRUE@tests_check_pappl_DEPENDENCIES =  \
+@BUILD_PAPPL_TRUE@	$(am__DEPENDENCIES_1) $(am__DEPENDENCIES_1)
+am__tests_make_raster_SOURCES_DIST = tests/make-raster.c
+@BUILD_PAPPL_FALSE@am_tests_make_raster_OBJECTS =  \
+@BUILD_PAPPL_FALSE@	tests/make-raster.$(OBJEXT)
 tests_make_raster_OBJECTS = $(am_tests_make_raster_OBJECTS)
-tests_make_raster_DEPENDENCIES = $(am__DEPENDENCIES_1)
+@BUILD_PAPPL_FALSE@tests_make_raster_DEPENDENCIES =  \
+@BUILD_PAPPL_FALSE@	$(am__DEPENDENCIES_1)
 AM_V_P = $(am__v_P_@AM_V@)
 am__v_P_ = $(am__v_P_@AM_DEFAULT_V@)
 am__v_P_0 = false
@@ -154,9 +197,24 @@ depcomp = $(SHELL) $(top_srcdir)/build-aux/depcomp
 am__maybe_remake_depfiles = depfiles
 am__depfiles_remade = ./$(DEPDIR)/rastertorollo.Po \
 	./$(DEPDIR)/rollo-dither.Po ./$(DEPDIR)/rollo-options.Po \
-	./$(DEPDIR)/rollo-output.Po tests/$(DEPDIR)/check-options.Po \
-	tests/$(DEPDIR)/check-output.Po tests/$(DEPDIR)/make-raster.Po
+	./$(DEPDIR)/rollo-output.Po \
+	./$(DEPDIR)/rollo_pappl-rollo-dither.Po \
+	./$(DEPDIR)/rollo_pappl-rollo-options.Po \
+	./$(DEPDIR)/rollo_pappl-rollo-output.Po \
+	./$(DEPDIR)/rollo_pappl-rollo-pappl.Po \
+	./$(DEPDIR)/tests_check_pappl-rollo-dither.Po \
+	./$(DEPDIR)/tests_check_pappl-rollo-options.Po \
+	./$(DEPDIR)/tests_check_pappl-rollo-output.Po \
+	./$(DEPDIR)/tests_check_pappl-rollo-pappl.Po \
+	tests/$(DEPDIR)/check-options.Po \
+	tests/$(DEPDIR)/check-output.Po \
+	tests/$(DEPDIR)/check_pappl-check-pappl.Po \
+	tests/$(DEPDIR)/make-raster.Po
 am__mv = mv -f
+AM_V_lt = $(am__v_lt_@AM_V@)
+am__v_lt_ = $(am__v_lt_@AM_DEFAULT_V@)
+am__v_lt_0 = --silent
+am__v_lt_1 = 
 COMPILE = $(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(AM_CPPFLAGS) \
 	$(CPPFLAGS) $(AM_CFLAGS) $(CFLAGS)
 AM_V_CC = $(am__v_CC_@AM_V@)
@@ -169,15 +227,21 @@ AM_V_CCLD = $(am__v_CCLD_@AM_V@)
 am__v_CCLD_ = $(am__v_CCLD_@AM_DEFAULT_V@)
 am__v_CCLD_0 = @echo "  CCLD    " $@;
 am__v_CCLD_1 = 
-SOURCES = $(rastertorollo_SOURCES) $(tests_check_options_SOURCES) \
-	$(tests_check_output_SOURCES) $(tests_make_raster_SOURCES)
-DIST_SOURCES = $(rastertorollo_SOURCES) $(tests_check_options_SOURCES) \
-	$(tests_check_output_SOURCES) $(tests_make_raster_SOURCES)
+SOURCES = $(rastertorollo_SOURCES) $(rollo_pappl_SOURCES) \
+	$(tests_check_options_SOURCES) $(tests_check_output_SOURCES) \
+	$(tests_check_pappl_SOURCES) $(tests_make_raster_SOURCES)
+DIST_SOURCES = $(am__rastertorollo_SOURCES_DIST) \
+	$(am__rollo_pappl_SOURCES_DIST) \
+	$(am__tests_check_options_SOURCES_DIST) \
+	$(am__tests_check_output_SOURCES_DIST) \
+	$(am__tests_check_pappl_SOURCES_DIST) \
+	$(am__tests_make_raster_SOURCES_DIST)
 am__can_run_installinfo = \
   case $$AM_UPDATE_INFO_DIR in \
     n|no|NO) false;; \
     *) (install-info --version) >/dev/null 2>&1;; \
   esac
+am__dist_ppdmodel_DATA_DIST = rollo-x1038.ppd
 am__vpath_adj_setup = srcdirstrip=`echo "$(srcdir)" | sed 's|.|.|g'`;
 am__vpath_adj = case $$p in \
     $(srcdir)/*) f=`echo "$$p" | sed "s|^$$srcdirstrip/||"`;; \
@@ -483,6 +547,8 @@ PACKAGE_STRING = @PACKAGE_STRING@
 PACKAGE_TARNAME = @PACKAGE_TARNAME@
 PACKAGE_URL = @PACKAGE_URL@
 PACKAGE_VERSION = @PACKAGE_VERSION@
+PAPPL_CFLAGS = @PAPPL_CFLAGS@
+PAPPL_LIBS = @PAPPL_LIBS@
 PATH_SEPARATOR = @PATH_SEPARATOR@
 PKG_CONFIG = @PKG_CONFIG@
 ROLLO_CFLAGS = @ROLLO_CFLAGS@
@@ -549,15 +615,20 @@ top_srcdir = @top_srcdir@
 AM_CPPFLAGS = $(CUPS_CFLAGS)
 AM_CFLAGS = $(ROLLO_CFLAGS)
 AM_LDFLAGS = $(ROLLO_LDFLAGS)
-
+COMMON_SOURCES = rollo-compat.h rollo-dither.c rollo-dither.h rollo-options.c rollo-options.h rollo-output.c rollo-output.h
+@BUILD_PAPPL_TRUE@rollo_pappl_SOURCES = rollo-pappl.c rollo-pappl.h $(COMMON_SOURCES)
+@BUILD_PAPPL_TRUE@rollo_pappl_CPPFLAGS = $(CUPS_CFLAGS) $(PAPPL_CFLAGS)
+@BUILD_PAPPL_TRUE@rollo_pappl_LDADD = $(PAPPL_LIBS) $(CUPS_LIBS)
+@BUILD_PAPPL_FALSE@SCAN_FILES = rastertorollo.c $(COMMON_SOURCES)
+@BUILD_PAPPL_TRUE@SCAN_FILES = rollo-pappl.c $(COMMON_SOURCES)
 # Filter program...
-cupsfiltersdir = $(CUPS_SERVERBIN)/filter
-rastertorollo_SOURCES = rastertorollo.c rollo-compat.h rollo-dither.c rollo-dither.h rollo-options.c rollo-options.h rollo-output.c rollo-output.h
-rastertorollo_LDADD = $(CUPS_LIBS)
+@BUILD_PAPPL_FALSE@cupsfiltersdir = $(CUPS_SERVERBIN)/filter
+@BUILD_PAPPL_FALSE@rastertorollo_SOURCES = rastertorollo.c $(COMMON_SOURCES)
+@BUILD_PAPPL_FALSE@rastertorollo_LDADD = $(CUPS_LIBS)
 
 # PPD files...
-ppdmodeldir = $(CUPS_DATADIR)/model
-dist_ppdmodel_DATA = rollo-x1038.ppd
+@BUILD_PAPPL_FALSE@ppdmodeldir = $(CUPS_DATADIR)/model
+@BUILD_PAPPL_FALSE@dist_ppdmodel_DATA = rollo-x1038.ppd
 
 # Extra files for distribution...
 EXTRA_DIST = \
@@ -581,17 +652,17 @@ AM_DISTCHECK_CONFIGURE_FLAGS = \
 	--with-cups-datadir='$${prefix}/share/cups' \
 	--with-cups-serverbin='$${prefix}/libexec/cups'
 
-
-# Regression tests...
-TESTS = tests/run-tests.sh
-tests_make_raster_SOURCES = tests/make-raster.c
-tests_make_raster_LDADD = $(CUPS_LIBS)
-tests_check_output_SOURCES = tests/check-output.c
-tests_check_options_SOURCES = tests/check-options.c rollo-options.c rollo-options.h
-AM_TESTS_ENVIRONMENT = \
-	BUILD_DIR=$(abs_builddir); export BUILD_DIR; \
-	SRC_DIR=$(abs_srcdir); export SRC_DIR; \
-	PPD=$(abs_builddir)/rollo-x1038.ppd; export PPD;
+@BUILD_PAPPL_TRUE@tests_check_pappl_SOURCES = tests/check-pappl.c rollo-pappl.c rollo-pappl.h $(COMMON_SOURCES)
+@BUILD_PAPPL_TRUE@tests_check_pappl_CPPFLAGS = $(CUPS_CFLAGS) $(PAPPL_CFLAGS) -DROLLO_PAPPL_NO_MAIN
+@BUILD_PAPPL_TRUE@tests_check_pappl_LDADD = $(PAPPL_LIBS) $(CUPS_LIBS)
+@BUILD_PAPPL_FALSE@tests_make_raster_SOURCES = tests/make-raster.c
+@BUILD_PAPPL_FALSE@tests_make_raster_LDADD = $(CUPS_LIBS)
+@BUILD_PAPPL_FALSE@tests_check_output_SOURCES = tests/check-output.c
+@BUILD_PAPPL_FALSE@tests_check_options_SOURCES = tests/check-options.c rollo-options.c rollo-options.h
+@BUILD_PAPPL_FALSE@AM_TESTS_ENVIRONMENT = \
+@BUILD_PAPPL_FALSE@	BUILD_DIR=$(abs_builddir); export BUILD_DIR; \
+@BUILD_PAPPL_FALSE@	SRC_DIR=$(abs_srcdir); export SRC_DIR; \
+@BUILD_PAPPL_FALSE@	PPD=$(abs_builddir)/rollo-x1038.ppd; export PPD;
 
 all: config.h
 	$(MAKE) $(AM_MAKEFLAGS) all-am
@@ -648,6 +719,48 @@ distclean-hdr:
 	-rm -f config.h stamp-h1
 rollo-x1038.ppd: $(top_builddir)/config.status $(srcdir)/rollo-x1038.ppd.in
 	cd $(top_builddir) && $(SHELL) ./config.status $@
+install-binPROGRAMS: $(bin_PROGRAMS)
+	@$(NORMAL_INSTALL)
+	@list='$(bin_PROGRAMS)'; test -n "$(bindir)" || list=; \
+	if test -n "$$list"; then \
+	  echo " $(MKDIR_P) '$(DESTDIR)$(bindir)'"; \
+	  $(MKDIR_P) "$(DESTDIR)$(bindir)" || exit 1; \
+	fi; \
+	for p in $$list; do echo "$$p $$p"; done | \
+	sed 's/$(EXEEXT)$$//' | \
+	while read p p1; do if test -f $$p \
+	  ; then echo "$$p"; echo "$$p"; else :; fi; \
+	done | \
+	sed -e 'p;s,.*/,,;n;h' \
+	    -e 's|.*|.|' \
+	    -e 'p;x;s,.*/,,;s/$(EXEEXT)$$//;$(transform);s/$$/$(EXEEXT)/' | \
+	sed 'N;N;N;s,\n, ,g' | \
+	$(AWK) 'BEGIN { files["."] = ""; dirs["."] = 1 } \
+	  { d=$$3; if (dirs[d] != 1) { print "d", d; dirs[d] = 1 } \
+	    if ($$2 == $$4) files[d] = files[d] " " $$1; \
+	    else { print "f", $$3 "/" $$4, $$1; } } \
+	  END { for (d in files) print "f", d, files[d] }' | \
+	while read type dir files; do \
+	    if test "$$dir" = .; then dir=; else dir=/$$dir; fi; \
+	    test -z "$$files" || { \
+	      echo " $(INSTALL_PROGRAM_ENV) $(INSTALL_PROGRAM) $$files '$(DESTDIR)$(bindir)$$dir'"; \
+	      $(INSTALL_PROGRAM_ENV) $(INSTALL_PROGRAM) $$files "$(DESTDIR)$(bindir)$$dir" || exit $$?; \
+	    } \
+	; done
+
+uninstall-binPROGRAMS:
+	@$(NORMAL_UNINSTALL)
+	@list='$(bin_PROGRAMS)'; test -n "$(bindir)" || list=; \
+	files=`for p in $$list; do echo "$$p"; done | \
+	  sed -e 'h;s,^.*/,,;s/$(EXEEXT)$$//;$(transform)' \
+	      -e 's/$$/$(EXEEXT)/' \
+	`; \
+	test -n "$$list" || exit 0; \
+	echo " ( cd '$(DESTDIR)$(bindir)' && rm -f" $$files ")"; \
+	cd "$(DESTDIR)$(bindir)" && $(am__rm_f) $$files
+
+clean-binPROGRAMS:
+	-$(am__rm_f) $(bin_PROGRAMS)
 
 clean-checkPROGRAMS:
 	-$(am__rm_f) $(check_PROGRAMS)
@@ -697,6 +810,10 @@ clean-cupsfiltersPROGRAMS:
 rastertorollo$(EXEEXT): $(rastertorollo_OBJECTS) $(rastertorollo_DEPENDENCIES) $(EXTRA_rastertorollo_DEPENDENCIES) 
 	@rm -f rastertorollo$(EXEEXT)
 	$(AM_V_CCLD)$(LINK) $(rastertorollo_OBJECTS) $(rastertorollo_LDADD) $(LIBS)
+
+rollo-pappl$(EXEEXT): $(rollo_pappl_OBJECTS) $(rollo_pappl_DEPENDENCIES) $(EXTRA_rollo_pappl_DEPENDENCIES) 
+	@rm -f rollo-pappl$(EXEEXT)
+	$(AM_V_CCLD)$(LINK) $(rollo_pappl_OBJECTS) $(rollo_pappl_LDADD) $(LIBS)
 tests/$(am__dirstamp):
 	@$(MKDIR_P) tests
 	@: >>tests/$(am__dirstamp)
@@ -715,6 +832,12 @@ tests/check-output.$(OBJEXT): tests/$(am__dirstamp) \
 tests/check-output$(EXEEXT): $(tests_check_output_OBJECTS) $(tests_check_output_DEPENDENCIES) $(EXTRA_tests_check_output_DEPENDENCIES) tests/$(am__dirstamp)
 	@rm -f tests/check-output$(EXEEXT)
 	$(AM_V_CCLD)$(LINK) $(tests_check_output_OBJECTS) $(tests_check_output_LDADD) $(LIBS)
+tests/check_pappl-check-pappl.$(OBJEXT): tests/$(am__dirstamp) \
+	tests/$(DEPDIR)/$(am__dirstamp)
+
+tests/check-pappl$(EXEEXT): $(tests_check_pappl_OBJECTS) $(tests_check_pappl_DEPENDENCIES) $(EXTRA_tests_check_pappl_DEPENDENCIES) tests/$(am__dirstamp)
+	@rm -f tests/check-pappl$(EXEEXT)
+	$(AM_V_CCLD)$(LINK) $(tests_check_pappl_OBJECTS) $(tests_check_pappl_LDADD) $(LIBS)
 tests/make-raster.$(OBJEXT): tests/$(am__dirstamp) \
 	tests/$(DEPDIR)/$(am__dirstamp)
 
@@ -733,8 +856,17 @@ distclean-compile:
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/rollo-dither.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/rollo-options.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/rollo-output.Po@am__quote@ # am--include-marker
+@AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/rollo_pappl-rollo-dither.Po@am__quote@ # am--include-marker
+@AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/rollo_pappl-rollo-options.Po@am__quote@ # am--include-marker
+@AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/rollo_pappl-rollo-output.Po@am__quote@ # am--include-marker
+@AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/rollo_pappl-rollo-pappl.Po@am__quote@ # am--include-marker
+@AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/tests_check_pappl-rollo-dither.Po@am__quote@ # am--include-marker
+@AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/tests_check_pappl-rollo-options.Po@am__quote@ # am--include-marker
+@AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/tests_check_pappl-rollo-output.Po@am__quote@ # am--include-marker
+@AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/tests_check_pappl-rollo-pappl.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@tests/$(DEPDIR)/check-options.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@tests/$(DEPDIR)/check-output.Po@am__quote@ # am--include-marker
+@AMDEP_TRUE@@am__include@ @am__quote@tests/$(DEPDIR)/check_pappl-check-pappl.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@tests/$(DEPDIR)/make-raster.Po@am__quote@ # am--include-marker
 
 $(am__depfiles_remade):
@@ -758,6 +890,132 @@ am--depfiles: $(am__depfiles_remade)
 @AMDEP_TRUE@@am__fastdepCC_FALSE@	$(AM_V_CC)source='$<' object='$@' libtool=no @AMDEPBACKSLASH@
 @AMDEP_TRUE@@am__fastdepCC_FALSE@	DEPDIR=$(DEPDIR) $(CCDEPMODE) $(depcomp) @AMDEPBACKSLASH@
 @am__fastdepCC_FALSE@	$(AM_V_CC@am__nodep@)$(COMPILE) -c -o $@ `$(CYGPATH_W) '$<'`
+
+rollo_pappl-rollo-pappl.o: rollo-pappl.c
+@am__fastdepCC_TRUE@	$(AM_V_CC)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(rollo_pappl_CPPFLAGS) $(CPPFLAGS) $(AM_CFLAGS) $(CFLAGS) -MT rollo_pappl-rollo-pappl.o -MD -MP -MF $(DEPDIR)/rollo_pappl-rollo-pappl.Tpo -c -o rollo_pappl-rollo-pappl.o `test -f 'rollo-pappl.c' || echo '$(srcdir)/'`rollo-pappl.c
+@am__fastdepCC_TRUE@	$(AM_V_at)$(am__mv) $(DEPDIR)/rollo_pappl-rollo-pappl.Tpo $(DEPDIR)/rollo_pappl-rollo-pappl.Po
+@AMDEP_TRUE@@am__fastdepCC_FALSE@	$(AM_V_CC)source='rollo-pappl.c' object='rollo_pappl-rollo-pappl.o' libtool=no @AMDEPBACKSLASH@
+@AMDEP_TRUE@@am__fastdepCC_FALSE@	DEPDIR=$(DEPDIR) $(CCDEPMODE) $(depcomp) @AMDEPBACKSLASH@
+@am__fastdepCC_FALSE@	$(AM_V_CC@am__nodep@)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(rollo_pappl_CPPFLAGS) $(CPPFLAGS) $(AM_CFLAGS) $(CFLAGS) -c -o rollo_pappl-rollo-pappl.o `test -f 'rollo-pappl.c' || echo '$(srcdir)/'`rollo-pappl.c
+
+rollo_pappl-rollo-pappl.obj: rollo-pappl.c
+@am__fastdepCC_TRUE@	$(AM_V_CC)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(rollo_pappl_CPPFLAGS) $(CPPFLAGS) $(AM_CFLAGS) $(CFLAGS) -MT rollo_pappl-rollo-pappl.obj -MD -MP -MF $(DEPDIR)/rollo_pappl-rollo-pappl.Tpo -c -o rollo_pappl-rollo-pappl.obj `if test -f 'rollo-pappl.c'; then $(CYGPATH_W) 'rollo-pappl.c'; else $(CYGPATH_W) '$(srcdir)/rollo-pappl.c'; fi`
+@am__fastdepCC_TRUE@	$(AM_V_at)$(am__mv) $(DEPDIR)/rollo_pappl-rollo-pappl.Tpo $(DEPDIR)/rollo_pappl-rollo-pappl.Po
+@AMDEP_TRUE@@am__fastdepCC_FALSE@	$(AM_V_CC)source='rollo-pappl.c' object='rollo_pappl-rollo-pappl.obj' libtool=no @AMDEPBACKSLASH@
+@AMDEP_TRUE@@am__fastdepCC_FALSE@	DEPDIR=$(DEPDIR) $(CCDEPMODE) $(depcomp) @AMDEPBACKSLASH@
+@am__fastdepCC_FALSE@	$(AM_V_CC@am__nodep@)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(rollo_pappl_CPPFLAGS) $(CPPFLAGS) $(AM_CFLAGS) $(CFLAGS) -c -o rollo_pappl-rollo-pappl.obj `if test -f 'rollo-pappl.c'; then $(CYGPATH_W) 'rollo-pappl.c'; else $(CYGPATH_W) '$(srcdir)/rollo-pappl.c'; fi`
+
+rollo_pappl-rollo-dither.o: rollo-dither.c
+@am__fastdepCC_TRUE@	$(AM_V_CC)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(rollo_pappl_CPPFLAGS) $(CPPFLAGS) $(AM_CFLAGS) $(CFLAGS) -MT rollo_pappl-rollo-dither.o -MD -MP -MF $(DEPDIR)/rollo_pappl-rollo-dither.Tpo -c -o rollo_pappl-rollo-dither.o `test -f 'rollo-dither.c' || echo '$(srcdir)/'`rollo-dither.c
+@am__fastdepCC_TRUE@	$(AM_V_at)$(am__mv) $(DEPDIR)/rollo_pappl-rollo-dither.Tpo $(DEPDIR)/rollo_pappl-rollo-dither.Po
+@AMDEP_TRUE@@am__fastdepCC_FALSE@	$(AM_V_CC)source='rollo-dither.c' object='rollo_pappl-rollo-dither.o' libtool=no @AMDEPBACKSLASH@
+@AMDEP_TRUE@@am__fastdepCC_FALSE@	DEPDIR=$(DEPDIR) $(CCDEPMODE) $(depcomp) @AMDEPBACKSLASH@
+@am__fastdepCC_FALSE@	$(AM_V_CC@am__nodep@)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(rollo_pappl_CPPFLAGS) $(CPPFLAGS) $(AM_CFLAGS) $(CFLAGS) -c -o rollo_pappl-rollo-dither.o `test -f 'rollo-dither.c' || echo '$(srcdir)/'`rollo-dither.c
+
+rollo_pappl-rollo-dither.obj: rollo-dither.c
+@am__fastdepCC_TRUE@	$(AM_V_CC)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(rollo_pappl_CPPFLAGS) $(CPPFLAGS) $(AM_CFLAGS) $(CFLAGS) -MT rollo_pappl-rollo-dither.obj -MD -MP -MF $(DEPDIR)/rollo_pappl-rollo-dither.Tpo -c -o rollo_pappl-rollo-dither.obj `if test -f 'rollo-dither.c'; then $(CYGPATH_W) 'rollo-dither.c'; else $(CYGPATH_W) '$(srcdir)/rollo-dither.c'; fi`
+@am__fastdepCC_TRUE@	$(AM_V_at)$(am__mv) $(DEPDIR)/rollo_pappl-rollo-dither.Tpo $(DEPDIR)/rollo_pappl-rollo-dither.Po
+@AMDEP_TRUE@@am__fastdepCC_FALSE@	$(AM_V_CC)source='rollo-dither.c' object='rollo_pappl-rollo-dither.obj' libtool=no @AMDEPBACKSLASH@
+@AMDEP_TRUE@@am__fastdepCC_FALSE@	DEPDIR=$(DEPDIR) $(CCDEPMODE) $(depcomp) @AMDEPBACKSLASH@
+@am__fastdepCC_FALSE@	$(AM_V_CC@am__nodep@)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(rollo_pappl_CPPFLAGS) $(CPPFLAGS) $(AM_CFLAGS) $(CFLAGS) -c -o rollo_pappl-rollo-dither.obj `if test -f 'rollo-dither.c'; then $(CYGPATH_W) 'rollo-dither.c'; else $(CYGPATH_W) '$(srcdir)/rollo-dither.c'; fi`
+
+rollo_pappl-rollo-options.o: rollo-options.c
+@am__fastdepCC_TRUE@	$(AM_V_CC)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(rollo_pappl_CPPFLAGS) $(CPPFLAGS) $(AM_CFLAGS) $(CFLAGS) -MT rollo_pappl-rollo-options.o -MD -MP -MF $(DEPDIR)/rollo_pappl-rollo-options.Tpo -c -o rollo_pappl-rollo-options.o `test -f 'rollo-options.c' || echo '$(srcdir)/'`rollo-options.c
+@am__fastdepCC_TRUE@	$(AM_V_at)$(am__mv) $(DEPDIR)/rollo_pappl-rollo-options.Tpo $(DEPDIR)/rollo_pappl-rollo-options.Po
+@AMDEP_TRUE@@am__fastdepCC_FALSE@	$(AM_V_CC)source='rollo-options.c' object='rollo_pappl-rollo-options.o' libtool=no @AMDEPBACKSLASH@
+@AMDEP_TRUE@@am__fastdepCC_FALSE@	DEPDIR=$(DEPDIR) $(CCDEPMODE) $(depcomp) @AMDEPBACKSLASH@
+@am__fastdepCC_FALSE@	$(AM_V_CC@am__nodep@)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(rollo_pappl_CPPFLAGS) $(CPPFLAGS) $(AM_CFLAGS) $(CFLAGS) -c -o rollo_pappl-rollo-options.o `test -f 'rollo-options.c' || echo '$(srcdir)/'`rollo-options.c
+
+rollo_pappl-rollo-options.obj: rollo-options.c
+@am__fastdepCC_TRUE@	$(AM_V_CC)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(rollo_pappl_CPPFLAGS) $(CPPFLAGS) $(AM_CFLAGS) $(CFLAGS) -MT rollo_pappl-rollo-options.obj -MD -MP -MF $(DEPDIR)/rollo_pappl-rollo-options.Tpo -c -o rollo_pappl-rollo-options.obj `if test -f 'rollo-options.c'; then $(CYGPATH_W) 'rollo-options.c'; else $(CYGPATH_W) '$(srcdir)/rollo-options.c'; fi`
+@am__fastdepCC_TRUE@	$(AM_V_at)$(am__mv) $(DEPDIR)/rollo_pappl-rollo-options.Tpo $(DEPDIR)/rollo_pappl-rollo-options.Po
+@AMDEP_TRUE@@am__fastdepCC_FALSE@	$(AM_V_CC)source='rollo-options.c' object='rollo_pappl-rollo-options.obj' libtool=no @AMDEPBACKSLASH@
+@AMDEP_TRUE@@am__fastdepCC_FALSE@	DEPDIR=$(DEPDIR) $(CCDEPMODE) $(depcomp) @AMDEPBACKSLASH@
+@am__fastdepCC_FALSE@	$(AM_V_CC@am__nodep@)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(rollo_pappl_CPPFLAGS) $(CPPFLAGS) $(AM_CFLAGS) $(CFLAGS) -c -o rollo_pappl-rollo-options.obj `if test -f 'rollo-options.c'; then $(CYGPATH_W) 'rollo-options.c'; else $(CYGPATH_W) '$(srcdir)/rollo-options.c'; fi`
+
+rollo_pappl-rollo-output.o: rollo-output.c
+@am__fastdepCC_TRUE@	$(AM_V_CC)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(rollo_pappl_CPPFLAGS) $(CPPFLAGS) $(AM_CFLAGS) $(CFLAGS) -MT rollo_pappl-rollo-output.o -MD -MP -MF $(DEPDIR)/rollo_pappl-rollo-output.Tpo -c -o rollo_pappl-rollo-output.o `test -f 'rollo-output.c' || echo '$(srcdir)/'`rollo-output.c
+@am__fastdepCC_TRUE@	$(AM_V_at)$(am__mv) $(DEPDIR)/rollo_pappl-rollo-output.Tpo $(DEPDIR)/rollo_pappl-rollo-output.Po
+@AMDEP_TRUE@@am__fastdepCC_FALSE@	$(AM_V_CC)source='rollo-output.c' object='rollo_pappl-rollo-output.o' libtool=no @AMDEPBACKSLASH@
+@AMDEP_TRUE@@am__fastdepCC_FALSE@	DEPDIR=$(DEPDIR) $(CCDEPMODE) $(depcomp) @AMDEPBACKSLASH@
+@am__fastdepCC_FALSE@	$(AM_V_CC@am__nodep@)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(rollo_pappl_CPPFLAGS) $(CPPFLAGS) $(AM_CFLAGS) $(CFLAGS) -c -o rollo_pappl-rollo-output.o `test -f 'rollo-output.c' || echo '$(srcdir)/'`rollo-output.c
+
+rollo_pappl-rollo-output.obj: rollo-output.c
+@am__fastdepCC_TRUE@	$(AM_V_CC)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(rollo_pappl_CPPFLAGS) $(CPPFLAGS) $(AM_CFLAGS) $(CFLAGS) -MT rollo_pappl-rollo-output.obj -MD -MP -MF $(DEPDIR)/rollo_pappl-rollo-output.Tpo -c -o rollo_pappl-rollo-output.obj `if test -f 'rollo-output.c'; then $(CYGPATH_W) 'rollo-output.c'; else $(CYGPATH_W) '$(srcdir)/rollo-output.c'; fi`
+@am__fastdepCC_TRUE@	$(AM_V_at)$(am__mv) $(DEPDIR)/rollo_pappl-rollo-output.Tpo $(DEPDIR)/rollo_pappl-rollo-output.Po
+@AMDEP_TRUE@@am__fastdepCC_FALSE@	$(AM_V_CC)source='rollo-output.c' object='rollo_pappl-rollo-output.obj' libtool=no @AMDEPBACKSLASH@
+@AMDEP_TRUE@@am__fastdepCC_FALSE@	DEPDIR=$(DEPDIR) $(CCDEPMODE) $(depcomp) @AMDEPBACKSLASH@
+@am__fastdepCC_FALSE@	$(AM_V_CC@am__nodep@)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(rollo_pappl_CPPFLAGS) $(CPPFLAGS) $(AM_CFLAGS) $(CFLAGS) -c -o rollo_pappl-rollo-output.obj `if test -f 'rollo-output.c'; then $(CYGPATH_W) 'rollo-output.c'; else $(CYGPATH_W) '$(srcdir)/rollo-output.c'; fi`
+
+tests/check_pappl-check-pappl.o: tests/check-pappl.c
+@am__fastdepCC_TRUE@	$(AM_V_CC)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(tests_check_pappl_CPPFLAGS) $(CPPFLAGS) $(AM_CFLAGS) $(CFLAGS) -MT tests/check_pappl-check-pappl.o -MD -MP -MF tests/$(DEPDIR)/check_pappl-check-pappl.Tpo -c -o tests/check_pappl-check-pappl.o `test -f 'tests/check-pappl.c' || echo '$(srcdir)/'`tests/check-pappl.c
+@am__fastdepCC_TRUE@	$(AM_V_at)$(am__mv) tests/$(DEPDIR)/check_pappl-check-pappl.Tpo tests/$(DEPDIR)/check_pappl-check-pappl.Po
+@AMDEP_TRUE@@am__fastdepCC_FALSE@	$(AM_V_CC)source='tests/check-pappl.c' object='tests/check_pappl-check-pappl.o' libtool=no @AMDEPBACKSLASH@
+@AMDEP_TRUE@@am__fastdepCC_FALSE@	DEPDIR=$(DEPDIR) $(CCDEPMODE) $(depcomp) @AMDEPBACKSLASH@
+@am__fastdepCC_FALSE@	$(AM_V_CC@am__nodep@)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(tests_check_pappl_CPPFLAGS) $(CPPFLAGS) $(AM_CFLAGS) $(CFLAGS) -c -o tests/check_pappl-check-pappl.o `test -f 'tests/check-pappl.c' || echo '$(srcdir)/'`tests/check-pappl.c
+
+tests/check_pappl-check-pappl.obj: tests/check-pappl.c
+@am__fastdepCC_TRUE@	$(AM_V_CC)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(tests_check_pappl_CPPFLAGS) $(CPPFLAGS) $(AM_CFLAGS) $(CFLAGS) -MT tests/check_pappl-check-pappl.obj -MD -MP -MF tests/$(DEPDIR)/check_pappl-check-pappl.Tpo -c -o tests/check_pappl-check-pappl.obj `if test -f 'tests/check-pappl.c'; then $(CYGPATH_W) 'tests/check-pappl.c'; else $(CYGPATH_W) '$(srcdir)/tests/check-pappl.c'; fi`
+@am__fastdepCC_TRUE@	$(AM_V_at)$(am__mv) tests/$(DEPDIR)/check_pappl-check-pappl.Tpo tests/$(DEPDIR)/check_pappl-check-pappl.Po
+@AMDEP_TRUE@@am__fastdepCC_FALSE@	$(AM_V_CC)source='tests/check-pappl.c' object='tests/check_pappl-check-pappl.obj' libtool=no @AMDEPBACKSLASH@
+@AMDEP_TRUE@@am__fastdepCC_FALSE@	DEPDIR=$(DEPDIR) $(CCDEPMODE) $(depcomp) @AMDEPBACKSLASH@
+@am__fastdepCC_FALSE@	$(AM_V_CC@am__nodep@)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(tests_check_pappl_CPPFLAGS) $(CPPFLAGS) $(AM_CFLAGS) $(CFLAGS) -c -o tests/check_pappl-check-pappl.obj `if test -f 'tests/check-pappl.c'; then $(CYGPATH_W) 'tests/check-pappl.c'; else $(CYGPATH_W) '$(srcdir)/tests/check-pappl.c'; fi`
+
+tests_check_pappl-rollo-pappl.o: rollo-pappl.c
+@am__fastdepCC_TRUE@	$(AM_V_CC)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(tests_check_pappl_CPPFLAGS) $(CPPFLAGS) $(AM_CFLAGS) $(CFLAGS) -MT tests_check_pappl-rollo-pappl.o -MD -MP -MF $(DEPDIR)/tests_check_pappl-rollo-pappl.Tpo -c -o tests_check_pappl-rollo-pappl.o `test -f 'rollo-pappl.c' || echo '$(srcdir)/'`rollo-pappl.c
+@am__fastdepCC_TRUE@	$(AM_V_at)$(am__mv) $(DEPDIR)/tests_check_pappl-rollo-pappl.Tpo $(DEPDIR)/tests_check_pappl-rollo-pappl.Po
+@AMDEP_TRUE@@am__fastdepCC_FALSE@	$(AM_V_CC)source='rollo-pappl.c' object='tests_check_pappl-rollo-pappl.o' libtool=no @AMDEPBACKSLASH@
+@AMDEP_TRUE@@am__fastdepCC_FALSE@	DEPDIR=$(DEPDIR) $(CCDEPMODE) $(depcomp) @AMDEPBACKSLASH@
+@am__fastdepCC_FALSE@	$(AM_V_CC@am__nodep@)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(tests_check_pappl_CPPFLAGS) $(CPPFLAGS) $(AM_CFLAGS) $(CFLAGS) -c -o tests_check_pappl-rollo-pappl.o `test -f 'rollo-pappl.c' || echo '$(srcdir)/'`rollo-pappl.c
+
+tests_check_pappl-rollo-pappl.obj: rollo-pappl.c
+@am__fastdepCC_TRUE@	$(AM_V_CC)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(tests_check_pappl_CPPFLAGS) $(CPPFLAGS) $(AM_CFLAGS) $(CFLAGS) -MT tests_check_pappl-rollo-pappl.obj -MD -MP -MF $(DEPDIR)/tests_check_pappl-rollo-pappl.Tpo -c -o tests_check_pappl-rollo-pappl.obj `if test -f 'rollo-pappl.c'; then $(CYGPATH_W) 'rollo-pappl.c'; else $(CYGPATH_W) '$(srcdir)/rollo-pappl.c'; fi`
+@am__fastdepCC_TRUE@	$(AM_V_at)$(am__mv) $(DEPDIR)/tests_check_pappl-rollo-pappl.Tpo $(DEPDIR)/tests_check_pappl-rollo-pappl.Po
+@AMDEP_TRUE@@am__fastdepCC_FALSE@	$(AM_V_CC)source='rollo-pappl.c' object='tests_check_pappl-rollo-pappl.obj' libtool=no @AMDEPBACKSLASH@
+@AMDEP_TRUE@@am__fastdepCC_FALSE@	DEPDIR=$(DEPDIR) $(CCDEPMODE) $(depcomp) @AMDEPBACKSLASH@
+@am__fastdepCC_FALSE@	$(AM_V_CC@am__nodep@)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(tests_check_pappl_CPPFLAGS) $(CPPFLAGS) $(AM_CFLAGS) $(CFLAGS) -c -o tests_check_pappl-rollo-pappl.obj `if test -f 'rollo-pappl.c'; then $(CYGPATH_W) 'rollo-pappl.c'; else $(CYGPATH_W) '$(srcdir)/rollo-pappl.c'; fi`
+
+tests_check_pappl-rollo-dither.o: rollo-dither.c
+@am__fastdepCC_TRUE@	$(AM_V_CC)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(tests_check_pappl_CPPFLAGS) $(CPPFLAGS) $(AM_CFLAGS) $(CFLAGS) -MT tests_check_pappl-rollo-dither.o -MD -MP -MF $(DEPDIR)/tests_check_pappl-rollo-dither.Tpo -c -o tests_check_pappl-rollo-dither.o `test -f 'rollo-dither.c' || echo '$(srcdir)/'`rollo-dither.c
+@am__fastdepCC_TRUE@	$(AM_V_at)$(am__mv) $(DEPDIR)/tests_check_pappl-rollo-dither.Tpo $(DEPDIR)/tests_check_pappl-rollo-dither.Po
+@AMDEP_TRUE@@am__fastdepCC_FALSE@	$(AM_V_CC)source='rollo-dither.c' object='tests_check_pappl-rollo-dither.o' libtool=no @AMDEPBACKSLASH@
+@AMDEP_TRUE@@am__fastdepCC_FALSE@	DEPDIR=$(DEPDIR) $(CCDEPMODE) $(depcomp) @AMDEPBACKSLASH@
+@am__fastdepCC_FALSE@	$(AM_V_CC@am__nodep@)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(tests_check_pappl_CPPFLAGS) $(CPPFLAGS) $(AM_CFLAGS) $(CFLAGS) -c -o tests_check_pappl-rollo-dither.o `test -f 'rollo-dither.c' || echo '$(srcdir)/'`rollo-dither.c
+
+tests_check_pappl-rollo-dither.obj: rollo-dither.c
+@am__fastdepCC_TRUE@	$(AM_V_CC)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(tests_check_pappl_CPPFLAGS) $(CPPFLAGS) $(AM_CFLAGS) $(CFLAGS) -MT tests_check_pappl-rollo-dither.obj -MD -MP -MF $(DEPDIR)/tests_check_pappl-rollo-dither.Tpo -c -o tests_check_pappl-rollo-dither.obj `if test -f 'rollo-dither.c'; then $(CYGPATH_W) 'rollo-dither.c'; else $(CYGPATH_W) '$(srcdir)/rollo-dither.c'; fi`
+@am__fastdepCC_TRUE@	$(AM_V_at)$(am__mv) $(DEPDIR)/tests_check_pappl-rollo-dither.Tpo $(DEPDIR)/tests_check_pappl-rollo-dither.Po
+@AMDEP_TRUE@@am__fastdepCC_FALSE@	$(AM_V_CC)source='rollo-dither.c' object='tests_check_pappl-rollo-dither.obj' libtool=no @AMDEPBACKSLASH@
+@AMDEP_TRUE@@am__fastdepCC_FALSE@	DEPDIR=$(DEPDIR) $(CCDEPMODE) $(depcomp) @AMDEPBACKSLASH@
+@am__fastdepCC_FALSE@	$(AM_V_CC@am__nodep@)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(tests_check_pappl_CPPFLAGS) $(CPPFLAGS) $(AM_CFLAGS) $(CFLAGS) -c -o tests_check_pappl-rollo-dither.obj `if test -f 'rollo-dither.c'; then $(CYGPATH_W) 'rollo-dither.c'; else $(CYGPATH_W) '$(srcdir)/rollo-dither.c'; fi`
+
+tests_check_pappl-rollo-options.o: rollo-options.c
+@am__fastdepCC_TRUE@	$(AM_V_CC)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(tests_check_pappl_CPPFLAGS) $(CPPFLAGS) $(AM_CFLAGS) $(CFLAGS) -MT tests_check_pappl-rollo-options.o -MD -MP -MF $(DEPDIR)/tests_check_pappl-rollo-options.Tpo -c -o tests_check_pappl-rollo-options.o `test -f 'rollo-options.c' || echo '$(srcdir)/'`rollo-options.c
+@am__fastdepCC_TRUE@	$(AM_V_at)$(am__mv) $(DEPDIR)/tests_check_pappl-rollo-options.Tpo $(DEPDIR)/tests_check_pappl-rollo-options.Po
+@AMDEP_TRUE@@am__fastdepCC_FALSE@	$(AM_V_CC)source='rollo-options.c' object='tests_check_pappl-rollo-options.o' libtool=no @AMDEPBACKSLASH@
+@AMDEP_TRUE@@am__fastdepCC_FALSE@	DEPDIR=$(DEPDIR) $(CCDEPMODE) $(depcomp) @AMDEPBACKSLASH@
+@am__fastdepCC_FALSE@	$(AM_V_CC@am__nodep@)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(tests_check_pappl_CPPFLAGS) $(CPPFLAGS) $(AM_CFLAGS) $(CFLAGS) -c -o tests_check_pappl-rollo-options.o `test -f 'rollo-options.c' || echo '$(srcdir)/'`rollo-options.c
+
+tests_check_pappl-rollo-options.obj: rollo-options.c
+@am__fastdepCC_TRUE@	$(AM_V_CC)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(tests_check_pappl_CPPFLAGS) $(CPPFLAGS) $(AM_CFLAGS) $(CFLAGS) -MT tests_check_pappl-rollo-options.obj -MD -MP -MF $(DEPDIR)/tests_check_pappl-rollo-options.Tpo -c -o tests_check_pappl-rollo-options.obj `if test -f 'rollo-options.c'; then $(CYGPATH_W) 'rollo-options.c'; else $(CYGPATH_W) '$(srcdir)/rollo-options.c'; fi`
+@am__fastdepCC_TRUE@	$(AM_V_at)$(am__mv) $(DEPDIR)/tests_check_pappl-rollo-options.Tpo $(DEPDIR)/tests_check_pappl-rollo-options.Po
+@AMDEP_TRUE@@am__fastdepCC_FALSE@	$(AM_V_CC)source='rollo-options.c' object='tests_check_pappl-rollo-options.obj' libtool=no @AMDEPBACKSLASH@
+@AMDEP_TRUE@@am__fastdepCC_FALSE@	DEPDIR=$(DEPDIR) $(CCDEPMODE) $(depcomp) @AMDEPBACKSLASH@
+@am__fastdepCC_FALSE@	$(AM_V_CC@am__nodep@)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(tests_check_pappl_CPPFLAGS) $(CPPFLAGS) $(AM_CFLAGS) $(CFLAGS) -c -o tests_check_pappl-rollo-options.obj `if test -f 'rollo-options.c'; then $(CYGPATH_W) 'rollo-options.c'; else $(CYGPATH_W) '$(srcdir)/rollo-options.c'; fi`
+
+tests_check_pappl-rollo-output.o: rollo-output.c
+@am__fastdepCC_TRUE@	$(AM_V_CC)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(tests_check_pappl_CPPFLAGS) $(CPPFLAGS) $(AM_CFLAGS) $(CFLAGS) -MT tests_check_pappl-rollo-output.o -MD -MP -MF $(DEPDIR)/tests_check_pappl-rollo-output.Tpo -c -o tests_check_pappl-rollo-output.o `test -f 'rollo-output.c' || echo '$(srcdir)/'`rollo-output.c
+@am__fastdepCC_TRUE@	$(AM_V_at)$(am__mv) $(DEPDIR)/tests_check_pappl-rollo-output.Tpo $(DEPDIR)/tests_check_pappl-rollo-output.Po
+@AMDEP_TRUE@@am__fastdepCC_FALSE@	$(AM_V_CC)source='rollo-output.c' object='tests_check_pappl-rollo-output.o' libtool=no @AMDEPBACKSLASH@
+@AMDEP_TRUE@@am__fastdepCC_FALSE@	DEPDIR=$(DEPDIR) $(CCDEPMODE) $(depcomp) @AMDEPBACKSLASH@
+@am__fastdepCC_FALSE@	$(AM_V_CC@am__nodep@)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(tests_check_pappl_CPPFLAGS) $(CPPFLAGS) $(AM_CFLAGS) $(CFLAGS) -c -o tests_check_pappl-rollo-output.o `test -f 'rollo-output.c' || echo '$(srcdir)/'`rollo-output.c
+
+tests_check_pappl-rollo-output.obj: rollo-output.c
+@am__fastdepCC_TRUE@	$(AM_V_CC)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(tests_check_pappl_CPPFLAGS) $(CPPFLAGS) $(AM_CFLAGS) $(CFLAGS) -MT tests_check_pappl-rollo-output.obj -MD -MP -MF $(DEPDIR)/tests_check_pappl-rollo-output.Tpo -c -o tests_check_pappl-rollo-output.obj `if test -f 'rollo-output.c'; then $(CYGPATH_W) 'rollo-output.c'; else $(CYGPATH_W) '$(srcdir)/rollo-output.c'; fi`
+@am__fastdepCC_TRUE@	$(AM_V_at)$(am__mv) $(DEPDIR)/tests_check_pappl-rollo-output.Tpo $(DEPDIR)/tests_check_pappl-rollo-output.Po
+@AMDEP_TRUE@@am__fastdepCC_FALSE@	$(AM_V_CC)source='rollo-output.c' object='tests_check_pappl-rollo-output.obj' libtool=no @AMDEPBACKSLASH@
+@AMDEP_TRUE@@am__fastdepCC_FALSE@	DEPDIR=$(DEPDIR) $(CCDEPMODE) $(depcomp) @AMDEPBACKSLASH@
+@am__fastdepCC_FALSE@	$(AM_V_CC@am__nodep@)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(tests_check_pappl_CPPFLAGS) $(CPPFLAGS) $(AM_CFLAGS) $(CFLAGS) -c -o tests_check_pappl-rollo-output.obj `if test -f 'rollo-output.c'; then $(CYGPATH_W) 'rollo-output.c'; else $(CYGPATH_W) '$(srcdir)/rollo-output.c'; fi`
 install-dist_ppdmodelDATA: $(dist_ppdmodel_DATA)
 	@$(NORMAL_INSTALL)
 	@list='$(dist_ppdmodel_DATA)'; test -n "$(ppdmodeldir)" || list=; \
@@ -1012,6 +1270,13 @@ tests/run-tests.sh.log: tests/run-tests.sh
 	--log-file $$b.log --trs-file $$b.trs \
 	$(am__common_driver_flags) $(AM_LOG_DRIVER_FLAGS) $(LOG_DRIVER_FLAGS) -- $(LOG_COMPILE) \
 	"$$tst" $(AM_TESTS_FD_REDIRECT)
+tests/check-pappl.log: tests/check-pappl$(EXEEXT)
+	@p='tests/check-pappl$(EXEEXT)'; \
+	b='tests/check-pappl'; \
+	$(am__check_pre) $(LOG_DRIVER) --test-name "$$f" \
+	--log-file $$b.log --trs-file $$b.trs \
+	$(am__common_driver_flags) $(AM_LOG_DRIVER_FLAGS) $(LOG_DRIVER_FLAGS) -- $(LOG_COMPILE) \
+	"$$tst" $(AM_TESTS_FD_REDIRECT)
 .test.log:
 	@p='$<'; \
 	$(am__set_b); \
@@ -1211,7 +1476,7 @@ check-am: all-am
 check: check-am
 all-am: Makefile $(PROGRAMS) $(DATA) config.h
 installdirs:
-	for dir in "$(DESTDIR)$(cupsfiltersdir)" "$(DESTDIR)$(ppdmodeldir)"; do \
+	for dir in "$(DESTDIR)$(bindir)" "$(DESTDIR)$(cupsfiltersdir)" "$(DESTDIR)$(ppdmodeldir)"; do \
 	  test -z "$$dir" || $(MKDIR_P) "$$dir"; \
 	done
 install: install-am
@@ -1251,8 +1516,9 @@ maintainer-clean-generic:
 	@echo "it deletes files that may require special tools to rebuild."
 clean: clean-am
 
-clean-am: clean-checkPROGRAMS clean-cupsfiltersPROGRAMS clean-generic \
-	clean-local mostlyclean-am
+clean-am: clean-binPROGRAMS clean-checkPROGRAMS \
+	clean-cupsfiltersPROGRAMS clean-generic clean-local \
+	mostlyclean-am
 
 distclean: distclean-am
 	-rm -f $(am__CONFIG_DISTCLEAN_FILES)
@@ -1260,8 +1526,17 @@ distclean: distclean-am
 	-rm -f ./$(DEPDIR)/rollo-dither.Po
 	-rm -f ./$(DEPDIR)/rollo-options.Po
 	-rm -f ./$(DEPDIR)/rollo-output.Po
+	-rm -f ./$(DEPDIR)/rollo_pappl-rollo-dither.Po
+	-rm -f ./$(DEPDIR)/rollo_pappl-rollo-options.Po
+	-rm -f ./$(DEPDIR)/rollo_pappl-rollo-output.Po
+	-rm -f ./$(DEPDIR)/rollo_pappl-rollo-pappl.Po
+	-rm -f ./$(DEPDIR)/tests_check_pappl-rollo-dither.Po
+	-rm -f ./$(DEPDIR)/tests_check_pappl-rollo-options.Po
+	-rm -f ./$(DEPDIR)/tests_check_pappl-rollo-output.Po
+	-rm -f ./$(DEPDIR)/tests_check_pappl-rollo-pappl.Po
 	-rm -f tests/$(DEPDIR)/check-options.Po
 	-rm -f tests/$(DEPDIR)/check-output.Po
+	-rm -f tests/$(DEPDIR)/check_pappl-check-pappl.Po
 	-rm -f tests/$(DEPDIR)/make-raster.Po
 	-rm -f Makefile
 distclean-am: clean-am distclean-compile distclean-generic \
@@ -1285,7 +1560,7 @@ install-dvi: install-dvi-am
 
 install-dvi-am:
 
-install-exec-am:
+install-exec-am: install-binPROGRAMS
 
 install-html: install-html-am
 
@@ -1314,8 +1589,17 @@ maintainer-clean: maintainer-clean-am
 	-rm -f ./$(DEPDIR)/rollo-dither.Po
 	-rm -f ./$(DEPDIR)/rollo-options.Po
 	-rm -f ./$(DEPDIR)/rollo-output.Po
+	-rm -f ./$(DEPDIR)/rollo_pappl-rollo-dither.Po
+	-rm -f ./$(DEPDIR)/rollo_pappl-rollo-options.Po
+	-rm -f ./$(DEPDIR)/rollo_pappl-rollo-output.Po
+	-rm -f ./$(DEPDIR)/rollo_pappl-rollo-pappl.Po
+	-rm -f ./$(DEPDIR)/tests_check_pappl-rollo-dither.Po
+	-rm -f ./$(DEPDIR)/tests_check_pappl-rollo-options.Po
+	-rm -f ./$(DEPDIR)/tests_check_pappl-rollo-output.Po
+	-rm -f ./$(DEPDIR)/tests_check_pappl-rollo-pappl.Po
 	-rm -f tests/$(DEPDIR)/check-options.Po
 	-rm -f tests/$(DEPDIR)/check-output.Po
+	-rm -f tests/$(DEPDIR)/check_pappl-check-pappl.Po
 	-rm -f tests/$(DEPDIR)/make-raster.Po
 	-rm -f Makefile
 maintainer-clean-am: distclean-am maintainer-clean-generic
@@ -1332,29 +1616,30 @@ ps: ps-am
 
 ps-am:
 
-uninstall-am: uninstall-cupsfiltersPROGRAMS \
+uninstall-am: uninstall-binPROGRAMS uninstall-cupsfiltersPROGRAMS \
 	uninstall-dist_ppdmodelDATA
 
 .MAKE: all check-am install-am install-strip
 
 .PHONY: CTAGS GTAGS TAGS all all-am am--depfiles am--refresh check \
-	check-TESTS check-am check-local clean clean-checkPROGRAMS \
-	clean-cscope clean-cupsfiltersPROGRAMS clean-generic \
-	clean-local cscope cscopelist-am ctags ctags-am dist dist-all \
-	dist-bzip2 dist-bzip3 dist-gzip dist-lzip dist-shar dist-tarZ \
-	dist-xz dist-zip dist-zstd distcheck distclean \
-	distclean-compile distclean-generic distclean-hdr \
+	check-TESTS check-am check-local clean clean-binPROGRAMS \
+	clean-checkPROGRAMS clean-cscope clean-cupsfiltersPROGRAMS \
+	clean-generic clean-local cscope cscopelist-am ctags ctags-am \
+	dist dist-all dist-bzip2 dist-bzip3 dist-gzip dist-lzip \
+	dist-shar dist-tarZ dist-xz dist-zip dist-zstd distcheck \
+	distclean distclean-compile distclean-generic distclean-hdr \
 	distclean-tags distcleancheck distdir distuninstallcheck dvi \
 	dvi-am html html-am info info-am install install-am \
-	install-cupsfiltersPROGRAMS install-data install-data-am \
-	install-dist_ppdmodelDATA install-dvi install-dvi-am \
-	install-exec install-exec-am install-html install-html-am \
-	install-info install-info-am install-man install-pdf \
-	install-pdf-am install-ps install-ps-am install-strip \
-	installcheck installcheck-am installdirs maintainer-clean \
-	maintainer-clean-generic mostlyclean mostlyclean-compile \
-	mostlyclean-generic pdf pdf-am ps ps-am recheck tags tags-am \
-	uninstall uninstall-am uninstall-cupsfiltersPROGRAMS \
+	install-binPROGRAMS install-cupsfiltersPROGRAMS install-data \
+	install-data-am install-dist_ppdmodelDATA install-dvi \
+	install-dvi-am install-exec install-exec-am install-html \
+	install-html-am install-info install-info-am install-man \
+	install-pdf install-pdf-am install-ps install-ps-am \
+	install-strip installcheck installcheck-am installdirs \
+	maintainer-clean maintainer-clean-generic mostlyclean \
+	mostlyclean-compile mostlyclean-generic pdf pdf-am ps ps-am \
+	recheck tags tags-am uninstall uninstall-am \
+	uninstall-binPROGRAMS uninstall-cupsfiltersPROGRAMS \
 	uninstall-dist_ppdmodelDATA
 
 .PRECIOUS: Makefile
@@ -1371,14 +1656,14 @@ check-local:
 # Scan code with the Clang static analyzer <https://clang-analyzer.llvm.org>
 clang:
 	echo "clang $(AM_CPPFLAGS) $(AM_CFLAGS) --analyze ..."
-	clang $(AM_CPPFLAGS) $(AM_CFLAGS) --analyze $(rastertorollo_SOURCES:.h=) 2>clang.log
+	clang $(AM_CPPFLAGS) $(AM_CFLAGS) --analyze $(SCAN_FILES:.h=) 2>clang.log
 	rm -rf *.plist
 	@test -s clang.log && (echo ""; echo "Errors detected:"; echo ""; cat clang.log; exit 1) || exit 0
 
 # Scan code with Cppcheck <https://cppcheck.sourceforge.io>
 cppcheck:
 	echo "cppcheck $(AM_CPPFLAGS) --template=gcc --addon=cert.py --suppress=cert-MSC24-C --suppress=cert-EXP05-C --suppress=cert-API01-C ... 2>cppcheck.log"
-	cppcheck $(AM_CPPFLAGS) --template=gcc --addon=cert.py --suppress=cert-MSC24-C --suppress=cert-EXP05-C --suppress=cert-API01-C $(rastertorollo_SOURCES:.h=) 2>cppcheck.log
+	cppcheck $(AM_CPPFLAGS) --template=gcc --addon=cert.py --suppress=cert-MSC24-C --suppress=cert-EXP05-C --suppress=cert-API01-C $(SCAN_FILES:.h=) 2>cppcheck.log
 	@test -s cppcheck.log && (echo ""; echo "Errors detected:"; echo ""; cat cppcheck.log; exit 1) || exit 0
 
 .PHONY: clang cppcheck

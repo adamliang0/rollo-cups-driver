@@ -8,6 +8,7 @@
 *.o
 *.dirstamp
 /rastertorollo
+/rollo-pappl
 clang.log
 cppcheck.log
 test-suite.log
@@ -29,3 +30,4 @@ tests/*.trs
 /debian/tmp/
 /rollo-x1038.ppd
 /tests/check-options
+/tests/check-pappl

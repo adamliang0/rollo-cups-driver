@@ -12,6 +12,9 @@
 /* Define to 1 if you have the <cups/ppd.h> header file. */
 #undef HAVE_CUPS_PPD_H
 
+/* Define to 1 if you have the <cups/pwg.h> header file. */
+#undef HAVE_CUPS_PWG_H
+
 /* Define to 1 if you have the <cups/raster.h> header file. */
 #undef HAVE_CUPS_RASTER_H
 
@@ -20,6 +23,9 @@
 
 /* Define to 1 if you have the <minix/config.h> header file. */
 #undef HAVE_MINIX_CONFIG_H
+
+/* Define to 1 if you have the <pappl/pappl.h> header file. */
+#undef HAVE_PAPPL_PAPPL_H
 
 /* Define to 1 if you have the <stdint.h> header file. */
 #undef HAVE_STDINT_H

@@ -631,6 +631,10 @@ LTLIBOBJS
 LIBOBJS
 ROLLO_LDFLAGS
 ROLLO_CFLAGS
+BUILD_PAPPL_FALSE
+BUILD_PAPPL_TRUE
+PAPPL_LIBS
+PAPPL_CFLAGS
 CUPS_SERVERBIN
 CUPS_DATADIR
 CUPS_LIBS
@@ -740,6 +744,7 @@ enable_silent_rules
 enable_dependency_tracking
 with_cups_datadir
 with_cups_serverbin
+enable_pappl
 enable_debug
 enable_maintainer
 with_sanitizer
@@ -1387,6 +1392,7 @@ Optional Features:
                           do not reject slow dependency extractors
   --disable-dependency-tracking
                           speeds up one-time build
+  --enable-pappl          build the PAPPL printer application, default: auto
   --enable-debug          turn on debugging, default=no
   --enable-maintainer     turn on maintainer mode, default=no
 
@@ -6073,6 +6079,16 @@ esac
 fi
 
 
+# Check whether --enable-pappl was given.
+if test ${enable_pappl+y}
+then :
+  enableval=$enable_pappl;
+else case e in #(
+  e) enable_pappl=auto ;;
+esac
+fi
+
+
 if test -n "$ac_tool_prefix"; then
   # Extract the first word of "${ac_tool_prefix}pkg-config", so it can be a program name with args.
 set dummy ${ac_tool_prefix}pkg-config; ac_word=$2
@@ -6293,80 +6309,54 @@ else
   CUPS_CONFIG="$ac_cv_path_CUPS_CONFIG"
 fi
 
+build_pappl="no"
 cups_found="no"
 
-{ printf '%s\n' "$as_me:${as_lineno-$LINENO}: checking for CUPS library v2.2 or higher" >&5
-printf %s "checking for CUPS library v2.2 or higher... " >&6; }
-if test -n "$PKG_CONFIG" && "$PKG_CONFIG" --exists cups
+{ printf '%s\n' "$as_me:${as_lineno-$LINENO}: checking for CUPS v3 and PAPPL v2" >&5
+printf %s "checking for CUPS v3 and PAPPL v2... " >&6; }
+if test "x$enable_pappl" != "xno" && test -n "$PKG_CONFIG" && "$PKG_CONFIG" --exists cups3 && "$PKG_CONFIG" --exists pappl2
 then :
 
-  CUPS_VERSION="$("$PKG_CONFIG" --modversion cups)"
-  CUPS_CFLAGS="$("$PKG_CONFIG" --cflags cups)"
-  CUPS_LIBS="$("$PKG_CONFIG" --libs cups)"
-  if test -n "$PKG_CONFIG" && "$PKG_CONFIG" --exists cupsimage
+  CUPS_VERSION="$("$PKG_CONFIG" --modversion cups3)"
+  CUPS_CFLAGS="$("$PKG_CONFIG" --cflags cups3)"
+  CUPS_LIBS="$("$PKG_CONFIG" --libs cups3)"
+  PAPPL_VERSION="$("$PKG_CONFIG" --modversion pappl2)"
+  PAPPL_CFLAGS="$("$PKG_CONFIG" --cflags pappl2)"
+  PAPPL_LIBS="$("$PKG_CONFIG" --libs pappl2)"
+  pappl_ver_major="${PAPPL_VERSION%%.*}"
+  if test "$pappl_ver_major" -lt 2
 then :
 
-    CUPS_LIBS="$("$PKG_CONFIG" --libs cupsimage) $CUPS_LIBS"
+    { printf '%s\n' "$as_me:${as_lineno-$LINENO}: result: no" >&5
+printf '%s\n' "no" >&6; }
+    as_fn_error $? "PAPPL 2 or later is required for the Rollo printer application." "$LINENO" 5
 
 fi
-  CUPS_DATADIR="$("$PKG_CONFIG" --variable=cups_datadir cups)"
-  CUPS_SERVERBIN="$("$PKG_CONFIG" --variable=cups_serverbin cups)"
+  build_pappl="yes"
   cups_found="yes"
+  { printf '%s\n' "$as_me:${as_lineno-$LINENO}: result: yes, CUPS v$CUPS_VERSION, PAPPL v$PAPPL_VERSION" >&5
+printf '%s\n' "yes, CUPS v$CUPS_VERSION, PAPPL v$PAPPL_VERSION" >&6; }
 
-elif test -n "$CUPS_CONFIG"
+else case e in #(
+  e)
+  { printf '%s\n' "$as_me:${as_lineno-$LINENO}: result: no" >&5
+printf '%s\n' "no" >&6; }
+  if test "x$enable_pappl" = "xyes"
 then :
 
-  CUPS_VERSION="$("$CUPS_CONFIG" --version)"
-  CUPS_CFLAGS="$("$CUPS_CONFIG" --cflags)"
-  CUPS_LIBS="$("$CUPS_CONFIG" --image --libs)"
-  CUPS_DATADIR="$("$CUPS_CONFIG" --datadir)"
-  CUPS_SERVERBIN="$("$CUPS_CONFIG" --serverbin)"
-  cups_found="yes"
+    as_fn_error $? "PAPPL 2 and CUPS 3 are required for --enable-pappl." "$LINENO" 5
 
 fi
-
-if test "x$cups_found" = "xyes"
-then :
-
-  cups_ver_major="${CUPS_VERSION%%.*}"
-  cups_ver_rest="${CUPS_VERSION#*.}"
-  cups_ver_minor="${cups_ver_rest%%.*}"
-
-  if test "$cups_ver_major" -lt 2 || { test "$cups_ver_major" -eq 2 && test "$cups_ver_minor" -lt 2; }
-then :
-
-    { printf '%s\n' "$as_me:${as_lineno-$LINENO}: result: no, v$CUPS_VERSION found" >&5
-printf '%s\n' "no, v$CUPS_VERSION found" >&6; }
-    as_fn_error $? "CUPS 2.2 or later is required for the Rollo CUPS printer driver." "$LINENO" 5
-
+ ;;
+esac
 fi
 
-  { printf '%s\n' "$as_me:${as_lineno-$LINENO}: result: yes, v$CUPS_VERSION" >&5
-printf '%s\n' "yes, v$CUPS_VERSION" >&6; }
-
-  if test "x$with_cups_datadir" != "xno"
+if test "x$build_pappl" = "xyes"
 then :
-
-    CUPS_DATADIR="$with_cups_datadir"
-
-fi
-  if test "x$with_cups_serverbin" != "xno"
-then :
-
-    CUPS_SERVERBIN="$with_cups_serverbin"
-
-fi
-
-  if test -z "$CUPS_DATADIR" || test -z "$CUPS_SERVERBIN"
-then :
-
-    as_fn_error $? "Unable to determine the CUPS data and server binary directories." "$LINENO" 5
-
-fi
 
   rollo_save_CPPFLAGS="$CPPFLAGS"
-  CPPFLAGS="$CPPFLAGS $CUPS_CFLAGS"
-         for ac_header in cups/cups.h cups/ppd.h cups/raster.h
+  CPPFLAGS="$CPPFLAGS $CUPS_CFLAGS $PAPPL_CFLAGS"
+         for ac_header in cups/cups.h cups/raster.h cups/pwg.h pappl/pappl.h
 do :
   as_ac_Header=`printf '%s\n' "ac_cv_header_$ac_header" | sed "$as_sed_sh"`
 ac_fn_c_check_header_compile "$LINENO" "$ac_header" "$as_ac_Header" "$ac_includes_default"
@@ -6378,19 +6368,117 @@ _ACEOF
 
 else case e in #(
   e)
-    as_fn_error $? "CUPS development headers are required for the Rollo CUPS printer driver." "$LINENO" 5
+    as_fn_error $? "CUPS 3 and PAPPL 2 development headers are required for the Rollo printer application." "$LINENO" 5
    ;;
 esac
 fi
 
 done
   CPPFLAGS="$rollo_save_CPPFLAGS"
+  CUPS_DATADIR=""
+  CUPS_SERVERBIN=""
 
 else case e in #(
   e)
-  { printf '%s\n' "$as_me:${as_lineno-$LINENO}: result: no" >&5
+  { printf '%s\n' "$as_me:${as_lineno-$LINENO}: checking for CUPS library v2.2 or higher" >&5
+printf %s "checking for CUPS library v2.2 or higher... " >&6; }
+  if test -n "$PKG_CONFIG" && "$PKG_CONFIG" --exists cups
+then :
+
+    CUPS_VERSION="$("$PKG_CONFIG" --modversion cups)"
+    CUPS_CFLAGS="$("$PKG_CONFIG" --cflags cups)"
+    CUPS_LIBS="$("$PKG_CONFIG" --libs cups)"
+    if test -n "$PKG_CONFIG" && "$PKG_CONFIG" --exists cupsimage
+then :
+
+      CUPS_LIBS="$("$PKG_CONFIG" --libs cupsimage) $CUPS_LIBS"
+
+fi
+    CUPS_DATADIR="$("$PKG_CONFIG" --variable=cups_datadir cups)"
+    CUPS_SERVERBIN="$("$PKG_CONFIG" --variable=cups_serverbin cups)"
+    cups_found="yes"
+
+elif test -n "$CUPS_CONFIG"
+then :
+
+    CUPS_VERSION="$("$CUPS_CONFIG" --version)"
+    CUPS_CFLAGS="$("$CUPS_CONFIG" --cflags)"
+    CUPS_LIBS="$("$CUPS_CONFIG" --image --libs)"
+    CUPS_DATADIR="$("$CUPS_CONFIG" --datadir)"
+    CUPS_SERVERBIN="$("$CUPS_CONFIG" --serverbin)"
+    cups_found="yes"
+
+fi
+
+  if test "x$cups_found" = "xyes"
+then :
+
+    cups_ver_major="${CUPS_VERSION%%.*}"
+    cups_ver_rest="${CUPS_VERSION#*.}"
+    cups_ver_minor="${cups_ver_rest%%.*}"
+
+    if test "$cups_ver_major" -lt 2 || { test "$cups_ver_major" -eq 2 && test "$cups_ver_minor" -lt 2; }
+then :
+
+      { printf '%s\n' "$as_me:${as_lineno-$LINENO}: result: no, v$CUPS_VERSION found" >&5
+printf '%s\n' "no, v$CUPS_VERSION found" >&6; }
+      as_fn_error $? "CUPS 2.2 or later is required for the Rollo CUPS printer driver." "$LINENO" 5
+
+fi
+
+    { printf '%s\n' "$as_me:${as_lineno-$LINENO}: result: yes, v$CUPS_VERSION" >&5
+printf '%s\n' "yes, v$CUPS_VERSION" >&6; }
+
+    if test "x$with_cups_datadir" != "xno"
+then :
+
+      CUPS_DATADIR="$with_cups_datadir"
+
+fi
+    if test "x$with_cups_serverbin" != "xno"
+then :
+
+      CUPS_SERVERBIN="$with_cups_serverbin"
+
+fi
+
+    if test -z "$CUPS_DATADIR" || test -z "$CUPS_SERVERBIN"
+then :
+
+      as_fn_error $? "Unable to determine the CUPS data and server binary directories." "$LINENO" 5
+
+fi
+
+    rollo_save_CPPFLAGS="$CPPFLAGS"
+    CPPFLAGS="$CPPFLAGS $CUPS_CFLAGS"
+           for ac_header in cups/cups.h cups/ppd.h cups/raster.h
+do :
+  as_ac_Header=`printf '%s\n' "ac_cv_header_$ac_header" | sed "$as_sed_sh"`
+ac_fn_c_check_header_compile "$LINENO" "$ac_header" "$as_ac_Header" "$ac_includes_default"
+if eval test \"x\$"$as_ac_Header"\" = x"yes"
+then :
+  cat >>confdefs.h <<_ACEOF
+#define `printf '%s\n' "HAVE_$ac_header" | sed "$as_sed_cpp"` 1
+_ACEOF
+
+else case e in #(
+  e)
+      as_fn_error $? "CUPS development headers are required for the Rollo CUPS printer driver." "$LINENO" 5
+     ;;
+esac
+fi
+
+done
+    CPPFLAGS="$rollo_save_CPPFLAGS"
+
+else case e in #(
+  e)
+    { printf '%s\n' "$as_me:${as_lineno-$LINENO}: result: no" >&5
 printf '%s\n' "no" >&6; }
-  as_fn_error $? "CUPS 2.2 or later is required for the Rollo CUPS printer driver." "$LINENO" 5
+    as_fn_error $? "CUPS 2.2 or later is required for the Rollo CUPS printer driver." "$LINENO" 5
+   ;;
+esac
+fi
  ;;
 esac
 fi
@@ -6398,6 +6486,16 @@ fi
 
 
 
+
+
+
+ if test "x$build_pappl" = "xyes"; then
+  BUILD_PAPPL_TRUE=
+  BUILD_PAPPL_FALSE='#'
+else
+  BUILD_PAPPL_TRUE='#'
+  BUILD_PAPPL_FALSE=
+fi
 
 
 
@@ -6962,6 +7060,10 @@ Usually this means the macro was only invoked conditionally." "$LINENO" 5
 fi
 if test -z "${am__fastdepCC_TRUE}" && test -z "${am__fastdepCC_FALSE}"; then
   as_fn_error $? "conditional \"am__fastdepCC\" was never defined.
+Usually this means the macro was only invoked conditionally." "$LINENO" 5
+fi
+if test -z "${BUILD_PAPPL_TRUE}" && test -z "${BUILD_PAPPL_FALSE}"; then
+  as_fn_error $? "conditional \"BUILD_PAPPL\" was never defined.
 Usually this means the macro was only invoked conditionally." "$LINENO" 5
 fi
 
