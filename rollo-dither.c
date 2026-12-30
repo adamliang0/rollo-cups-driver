@@ -240,7 +240,9 @@ rollo_dither_line(
 	  {
 	    // Convert to 8-bit black...
 	    if (byte & bit)
-	      *next = 255;
+	      *next = dither->in_white ? 0 : 255;
+	    else
+	      *next = dither->in_white ? 255 : 0;
 
 	    if (bit > 1)
 	    {
@@ -275,9 +277,9 @@ rollo_dither_line(
 	    for (line += dither->in_left; count > 0; count --, next ++, line ++)
 	    {
 	      if (*line < ROLLO_WHITE)
-		*next = 255;
-	      else if (*line > ROLLO_BLACK)
 		*next = 0;
+	      else if (*line > ROLLO_BLACK)
+		*next = 255;
 	      else
 		*next = *line;
 	    }
