@@ -360,10 +360,12 @@ dist_ppdmodel_DATA = rollo-x1038.ppd
 EXTRA_DIST = \
 		CHANGES.md \
 		README.md \
+		bootstrap \
 		debian/changelog \
 		debian/control \
 		debian/copyright \
 		debian/rules \
+		debian/source/format \
 		makedebpkg \
 		rollo-cups-driver.spec
 

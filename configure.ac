@@ -9,10 +9,10 @@ dnl
 
 AC_PREREQ([2.71])
 
-AC_INIT([rollo-driver],
+AC_INIT([rollo-cups-driver],
         [1.8.4],
         [https://support.rollo.com/support/home],
-        [rollo-driver],
+        [rollo-cups-driver],
         [https://support.rollo.com/support/home])
 AC_CONFIG_SRCDIR([rastertorollo.c])
 AC_CONFIG_AUX_DIR([build-aux])
