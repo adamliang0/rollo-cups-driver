@@ -24,6 +24,10 @@ Unreleased
 - Fixed the distribution tarball name, included bootstrap and Debian source
   format files in `EXTRA_DIST`, added `cupsFilter2`, and ensured an unknown
   media tracking option falls back to the default 3 mm gap.
+- Fixed dithering of the top and bottom image rows, completed the normal
+  clustered-dot matrix range, and rejected unsupported color spaces and
+  pages wider than the print head.
+- Required complete raster line reads so truncated data fails cleanly.
 
 
 v1.8.4
