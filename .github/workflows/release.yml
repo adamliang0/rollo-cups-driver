@@ -1,0 +1,72 @@
+# SPDX-License-Identifier: GPL-3.0-only
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Release tag to build (for example, v1.9.0)'
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    name: Linux x86_64 release
+    runs-on: ubuntu-22.04
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.tag || github.ref }}
+          fetch-depth: 0
+
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y autoconf automake build-essential libcups2-dev libcupsimage2-dev pkg-config
+
+      - name: Build and test
+        run: |
+          ./bootstrap
+          ./configure --enable-maintainer
+          make
+          make check
+          make dist
+
+      - name: Build Linux x86_64 binary package
+        run: |
+          version=$(awk '/^AC_INIT\(/ { getline; gsub(/[][ \t,]/, ""); print; exit }' configure.ac)
+          stage=$(mktemp -d)
+          make install DESTDIR="$stage"
+          install -d "$stage/usr/share/doc/rollo-cups-driver"
+          install -m 0644 README.md CHANGES.md COPYING "$stage/usr/share/doc/rollo-cups-driver/"
+          tar -C "$stage" -czf "rollo-cups-driver-${version}-linux-x86_64.tar.gz" .
+          sha256sum "rollo-cups-driver-${version}.tar.gz" \
+            "rollo-cups-driver-${version}-linux-x86_64.tar.gz" > SHA256SUMS
+
+      - name: Prepare release notes
+        run: |
+          version=$(awk '/^AC_INIT\(/ { getline; gsub(/[][ \t,]/, ""); print; exit }' configure.ac)
+          cat > release-notes.md <<EOF
+          Binary release for x86_64 Linux, built on Ubuntu 22.04 against the system CUPS 2 libraries.
+
+          - \`rollo-cups-driver-${version}-linux-x86_64.tar.gz\`: binary package with the \`rastertorollo\` filter, the Rollo X1038 PPD, and documentation. Install with \`sudo tar -C / -xzf rollo-cups-driver-${version}-linux-x86_64.tar.gz\`, restart CUPS, and add the Rollo X1038 printer.
+          - \`rollo-cups-driver-${version}.tar.gz\`: source distribution for building on other systems.
+          - \`SHA256SUMS\`: checksums for the release assets.
+          EOF
+
+      - name: Publish GitHub release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ inputs.tag || github.ref_name }}
+          name: ${{ inputs.tag || github.ref_name }}
+          body_path: release-notes.md
+          files: |
+            rollo-cups-driver-*.tar.gz
+            SHA256SUMS
